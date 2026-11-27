@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>30-Day Hook Writing Challenge</title>
+<style>
+:root {
+ --bg:#090b16; --paper:#ffffff; --ink:#172033; --muted:#647084;
+ --orange:#ff8a00; --purple:#8b5cf6; --line:#e8eaf0; --soft:#f7f8fc;
+ --radius:22px; --shadow:0 18px 55px rgba(12,16,35,.12);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:linear-gradient(135deg,#090b16 0%,#171126 48%,#0b1020 100%);font-family:Inter,Manrope,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink)}
+a{color:inherit}
+.shell{max-width:1180px;margin:auto;padding:28px}
+.book{background:#f4f5f8;border-radius:28px;overflow:hidden;box-shadow:0 35px 100px rgba(0,0,0,.35)}
+.cover{min-height:760px;padding:76px;display:flex;align-items:center;position:relative;overflow:hidden;background:radial-gradient(circle at 75% 30%,rgba(139,92,246,.28),transparent 28%),radial-gradient(circle at 20% 75%,rgba(255,138,0,.20),transparent 25%),linear-gradient(135deg,#0b1020,#17132b)}
+.cover:before,.cover:after{content:"";position:absolute;border:1px solid rgba(255,255,255,.12);border-radius:50%}
+.cover:before{width:620px;height:620px;right:-260px;top:-170px}
+.cover:after{width:360px;height:360px;left:-190px;bottom:-190px}
+.cover-inner{max-width:730px;position:relative;z-index:2;color:#fff}
+.eyebrow{letter-spacing:.18em;text-transform:uppercase;font-weight:800;font-size:13px;color:#ffb45a}
+.cover h1{font-size:clamp(52px,8vw,96px);line-height:.92;margin:18px 0 22px;letter-spacing:-.055em}
+.cover h1 span{background:linear-gradient(90deg,#fff,#ffb45a,#b89bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cover p{font-size:19px;line-height:1.7;color:#cbd0df;max-width:650px}
+.cover-art{position:absolute;right:7%;bottom:8%;width:330px;opacity:.95}
+.badge{display:inline-flex;padding:9px 13px;border:1px solid rgba(255,255,255,.18);border-radius:999px;color:#e8e9f2;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.book-page{background:#fff;min-height:800px;padding:66px 76px;position:relative}
+.page-top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:42px;color:#8a91a1;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.chapter-opening{display:grid;grid-template-columns:1fr 320px;gap:50px;align-items:center;min-height:430px;padding:25px 0 55px}
+.chapter-number{font-size:15px;letter-spacing:.16em;font-weight:900;color:var(--orange)}
+h2{font-size:52px;line-height:1.02;letter-spacing:-.04em;margin:10px 0 24px;color:#11182a}
+h3{font-size:23px;margin:36px 0 14px;color:#151d31}
+p,li{font-size:16px;line-height:1.78}
+p{margin:0 0 18px}
+ul,ol{padding-left:25px}
+li{margin:8px 0}
+.section{max-width:850px;margin:auto}
+.subhead{font-size:18px;font-weight:850;margin:30px 0 13px}
+.callout{margin:28px 0;padding:22px 24px;border-left:5px solid var(--orange);background:linear-gradient(100deg,#fff5e8,#f6f1ff);border-radius:14px;font-weight:750;color:#2a3040}
+.example{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:26px 0}
+.example-card{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:22px}
+.example-card strong{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+.example-card p{font-size:17px;font-weight:650;margin:0}
+.exercise{margin:38px 0;padding:28px;background:linear-gradient(135deg,#fff8ef,#f6f1ff);border:1px solid #ece7f4;border-radius:22px;box-shadow:0 10px 35px rgba(50,40,80,.06)}
+.exercise-title{font-weight:900;font-size:18px;margin-bottom:8px}
+.exercise-note{font-size:13px;color:var(--muted);margin-bottom:18px}
+.field{margin:18px 0}
+.field label{display:block;font-size:12px;font-weight:850;color:#4d5669;margin-bottom:8px;letter-spacing:.03em}
+textarea,input[type="text"]{width:100%;border:1px solid #dfe3eb;border-radius:13px;padding:13px 14px;font:inherit;outline:none;background:#fff;transition:.2s}
+textarea{min-height:100px;resize:vertical}
+textarea:focus,input[type="text"]:focus{border-color:#b38af8;box-shadow:0 0 0 4px rgba(139,92,246,.1)}
+.platform{display:grid;grid-template-columns:155px 1fr;gap:18px;align-items:start;margin:18px 0;padding:19px;border:1px solid var(--line);border-radius:16px;background:#fff}
+.platform b{color:var(--purple)}
+table{width:100%;border-collapse:separate;border-spacing:0;margin:22px 0 32px;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+th,td{padding:13px 15px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:14px;line-height:1.55}
+th{background:#15182a;color:#fff;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+tr:last-child td{border-bottom:0}
+td:first-child{width:70px;font-weight:900;color:var(--purple)}
+.tracker{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+.track-card{display:flex;align-items:center;gap:12px;padding:15px;border:1px solid var(--line);border-radius:15px;background:#fff}
+.track-card input{width:18px;height:18px;accent-color:var(--orange)}
+.progress-wrap{position:sticky;bottom:18px;z-index:5;margin:0 auto 24px;max-width:720px;padding:10px 14px;border-radius:999px;background:rgba(13,16,32,.92);box-shadow:0 12px 40px rgba(0,0,0,.22);display:flex;align-items:center;gap:12px;color:#fff;font-size:12px;font-weight:800}
+.progress{height:8px;background:#33384d;border-radius:99px;overflow:hidden;flex:1}
+.progress-bar{height:100%;width:0;background:linear-gradient(90deg,var(--orange),var(--purple));transition:.3s}
+.nav{display:flex;justify-content:space-between;gap:12px;margin:45px 0 0;padding-top:22px;border-top:1px solid var(--line)}
+.btn{border:0;border-radius:999px;padding:12px 17px;font-weight:850;cursor:pointer;background:#15182a;color:#fff;text-decoration:none}
+.btn.alt{background:#fff;color:#15182a;border:1px solid var(--line)}
+.footer{background:#0c1020;color:#aeb5c7;padding:32px 76px;font-size:12px;display:flex;justify-content:space-between}
+.small{font-size:13px;color:var(--muted)}
+@media(max-width:850px){
+ .shell{padding:0} .book{border-radius:0} .cover{min-height:680px;padding:42px 28px} .cover-art{position:relative;right:auto;bottom:auto;width:240px;margin-top:30px}
+ .book-page{padding:44px 28px} .chapter-opening{grid-template-columns:1fr;min-height:auto} .chapter-art{max-width:260px;margin:auto}
+ h2{font-size:40px} .example{grid-template-columns:1fr} .platform{grid-template-columns:1fr} .tracker{grid-template-columns:1fr 1fr} .footer{padding:28px;display:block}
+}
+@media print{
+ body{background:#fff} .shell{max-width:none;padding:0} .book{box-shadow:none;border-radius:0} .cover{min-height:100vh;break-after:page}
+ .progress-wrap,.nav,.save-status{display:none!important} .book-page{padding:38px;break-after:page} .exercise{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="shell"><div class="book">
+<section class="cover">
+  <div class="cover-inner">
+    <div class="badge">BONUS RESOURCE · HOOK MASTERY</div>
+    <div class="eyebrow" style="margin-top:28px">30-DAY PRACTICE SYSTEM</div>
+    <h1>Hook <span>Writing</span><br>Challenge</h1>
+    <p>Build a repeatable hook-writing habit through audience understanding, hook types, rewriting, testing, and 30 days of deliberate practice.</p>
+  </div>
+  <div class="cover-art"><svg class="chapter-art" viewBox="0 0 320 300" aria-hidden="true">
+      <defs><linearGradient id="g1" x1="0" x2="1"><stop offset="0%" stop-color="#ff8a00"/><stop offset="100%" stop-color="#8b5cf6"/></linearGradient></defs>
+      <g fill="none" stroke="url(#g1)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="160" cy="110" r="55"/><path d="M215 150 L270 205"/><circle cx="280" cy="215" r="28"/><path d="M90 205 Q160 165 230 205"/><text x="160" y="120" text-anchor="middle" font-size="24" font-weight="800" fill="currentColor">HOOK</text></g>
+    </svg></div>
+</section>
+<div class="progress-wrap"><span id="progressText">0% completed</span><div class="progress"><div class="progress-bar" id="progressBar"></div></div><span class="save-status" id="saveStatus">Auto-saved</span></div>
+
+<section class="book-page" id="chapter-1">
+<div class="page-top"><span>Hook Mastery · Bonus</span><span>Chapter 01</span></div>
+<div class="chapter-opening">
+<div>
+<div class="chapter-number">CHAPTER 01</div>
+<h2>Your 30-Day Hook-Writing Mission</h2>
+</div>
+<div><svg class="chapter-art" viewBox="0 0 320 300" aria-hidden="true">
+      <defs><linearGradient id="g1" x1="0" x2="1"><stop offset="0%" stop-color="#ff8a00"/><stop offset="100%" stop-color="#8b5cf6"/></linearGradient></defs>
+      <g fill="none" stroke="url(#g1)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="160" cy="110" r="55"/><path d="M215 150 L270 205"/><circle cx="280" cy="215" r="28"/><path d="M90 205 Q160 165 230 205"/><text x="160" y="120" text-anchor="middle" font-size="24" font-weight="800" fill="currentColor">HOOK</text></g>
+    </svg></div>
+</div>
+<div class="section">
+<p>A hook is the opening line of your content that gives people a reason to stop scrolling and pay attention. It might be the first sentence of an Instagram caption, the opening words of a Reel, a carousel headline, or the beginning of a sales message.</p><p>Writing strong hooks is a skill you can improve through practice. You do not need to wait for inspiration or depend on viral formulas. You need a repeatable process.</p><p>During this 30-day challenge, you will learn to identify audience problems, explore different hook types, rewrite weak openings, and develop your own writing style.</p><div class="subhead">Your daily routine:</div><ul><li>Spend 2 minutes reviewing the day&#x27;s lesson.</li><li>Spend 5–8 minutes writing at least three hooks.</li><li>Spend 2 minutes selecting the clearest hook.</li><li>Record one lesson you learned.</li></ul><div class="callout">Your rule: Every hook must connect to the content that follows. Avoid misleading promises or exaggerated claims simply to attract attention.</div><div class="exercise"><div class="exercise-title">Workbook Exercise</div><div class="exercise-note">Write five hooks about one topic you regularly create content about. Keep them as your starting point. You will revisit them at the end of the challenge.</div><div class="field"><label>Hook 1</label><textarea data-save="field_1" aria-label="Hook 1"></textarea></div><div class="field"><label>Hook 2</label><textarea data-save="field_2" aria-label="Hook 2"></textarea></div><div class="field"><label>Hook 3</label><textarea data-save="field_3" aria-label="Hook 3"></textarea></div><div class="field"><label>Hook 4</label><textarea data-save="field_4" aria-label="Hook 4"></textarea></div><div class="field"><label>Hook 5</label><textarea data-save="field_5" aria-label="Hook 5"></textarea></div></div></div></section>
+<section class="book-page" id="chapter-2">
+<div class="page-top"><span>Hook Mastery · Bonus</span><span>Chapter 02</span></div>
+<div class="chapter-opening">
+<div>
+<div class="chapter-number">CHAPTER 02</div>
+<h2>Understand Your Audience</h2>
+</div>
+<div><svg class="chapter-art" viewBox="0 0 320 300" aria-hidden="true">
+      <defs><linearGradient id="g2" x1="0" x2="1"><stop offset="0%" stop-color="#ff8a00"/><stop offset="100%" stop-color="#8b5cf6"/></linearGradient></defs>
+      <g fill="none" stroke="url(#g2)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="160" cy="135" r="72"/><circle cx="130" cy="125" r="8"/><circle cx="190" cy="125" r="8"/><path d="M125 165 Q160 190 195 165"/><path d="M80 225 L240 225"/><path d="M105 250 L215 250"/></g>
+    </svg></div>
+</div>
+<div class="section">
+<p>Before writing a hook, understand the person you want to reach.</p><p>A freelancer looking for clients has different concerns from a business owner trying to generate leads. Generic hooks often fail to communicate relevance because they do not address a specific situation.</p><div class="subhead">Start by answering these questions:</div><ul><li>Who is my target audience?</li><li>What problem are they experiencing?</li><li>What outcome do they want?</li><li>What mistakes might they be making?</li><li>What questions do they frequently ask?</li></ul><p>For example, consider the topic of Instagram content.</p><div class="example">
+<div class="example-card"><strong>Example</strong><p>Generic hook: &quot;Tips for creating better content.&quot;</p></div>
+<div class="example-card"><strong>Example</strong><p>Audience-focused hook: &quot;Posting every day but still getting no enquiries? Check these three gaps first.&quot;</p></div>
+</div><p>The second hook speaks to a recognizable situation and introduces a practical direction.</p><div class="exercise"><div class="exercise-title">Workbook Exercise</div><div class="exercise-note">Complete these sentences:</div><div class="field"><label>My audience is</label><textarea data-save="field_6" aria-label="My audience is"></textarea></div><div class="field"><label>Their biggest problem is</label><textarea data-save="field_7" aria-label="Their biggest problem is"></textarea></div><div class="field"><label>They want to achieve</label><textarea data-save="field_8" aria-label="They want to achieve"></textarea></div><div class="field"><label>They often struggle with</label><textarea data-save="field_9" aria-label="They often struggle with"></textarea></div><div class="field"><label>One useful thing I can teach them is</label><textarea data-save="field_10" aria-label="One useful thing I can teach them is"></textarea></div></div><p>Use these answers as the foundation for your next hooks.</p></div></section>
+<section class="book-page" id="chapter-3">
+<div class="page-top"><span>Hook Mastery · Bonus</span><span>Chapter 03</span></div>
+<div class="chapter-opening">
+<div>
+<div class="chapter-number">CHAPTER 03</div>
+<h2>Master Different Hook Types</h2>
+</div>
+<div><svg class="chapter-art" viewBox="0 0 320 300" aria-hidden="true">
+      <defs><linearGradient id="g3" x1="0" x2="1"><stop offset="0%" stop-color="#ff8a00"/><stop offset="100%" stop-color="#8b5cf6"/></linearGradient></defs>
+      <g fill="none" stroke="url(#g3)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><rect x="80" y="70" width="150" height="190" rx="18"/><path d="M110 110 H200 M110 145 H200 M110 180 H175"/><circle cx="245" cy="215" r="34"/><path d="M245 180 V250 M210 215 H280"/></g>
+    </svg></div>
+</div>
+<div class="section">
+<p>Using the same opening style repeatedly can make your content feel predictable. Learning several hook types gives you more creative options.</p><div class="subhead">Explore these six types:</div><ul><li>1. Problem-based: Identify a challenge your audience faces.
+Example: &quot;Your landing page gets visitors but few enquiries. Start by checking this.&quot;</li><li>2. Question-based: Ask a relevant question.
+Example: &quot;Would a new customer understand your offer in five seconds?&quot;</li><li>3. Mistake-based: Highlight a common error.
+Example: &quot;Three mistakes that make your marketing message sound generic.&quot;</li><li>4. How-to: Introduce a practical method.
+Example: &quot;How to turn one customer question into five content ideas.&quot;</li><li>5. Curiosity-based: Introduce an interesting question or contrast.
+Example: &quot;The small detail that can make your offer harder to understand.&quot;</li><li>6. Story-based: Begin with a recognizable experience.
+Example: &quot;I spent an hour writing a post before realizing the opening was the problem.&quot;</li></ul><p>Different hooks serve different purposes. Choose the type that best fits the message rather than forcing every idea into a trendy formula.</p><div class="exercise"><div class="exercise-title">Workbook Exercise</div><div class="exercise-note">Choose one topic and write three hooks using three different types. Circle the one that communicates the most relevant value.</div><div class="field"><label>Topic</label><textarea data-save="field_11" aria-label="Topic"></textarea></div><div class="field"><label>Hook 1</label><textarea data-save="field_12" aria-label="Hook 1"></textarea></div><div class="field"><label>Hook 2</label><textarea data-save="field_13" aria-label="Hook 2"></textarea></div><div class="field"><label>Hook 3</label><textarea data-save="field_14" aria-label="Hook 3"></textarea></div><div class="field"><label>Which hook communicates the most relevant value?</label><textarea data-save="field_15" aria-label="Which hook communicates the most relevant value?"></textarea></div></div></div></section>
+<section class="book-page" id="chapter-4">
+<div class="page-top"><span>Hook Mastery · Bonus</span><span>Chapter 04</span></div>
+<div class="chapter-opening">
+<div>
+<div class="chapter-number">CHAPTER 04</div>
+<h2>Make Every Hook Specific</h2>
+</div>
+<div><svg class="chapter-art" viewBox="0 0 320 300" aria-hidden="true">
+      <defs><linearGradient id="g4" x1="0" x2="1"><stop offset="0%" stop-color="#ff8a00"/><stop offset="100%" stop-color="#8b5cf6"/></linearGradient></defs>
+      <g fill="none" stroke="url(#g4)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M70 230 L150 95 L250 230 Z"/><path d="M150 95 V230"/><path d="M105 165 H195"/><circle cx="150" cy="75" r="12"/></g>
+    </svg></div>
+</div>
+<div class="section">
+<p>A vague hook gives people little reason to believe the content is relevant to them. Specificity helps readers understand what they might learn.</p><div class="example">
+<div class="example-card"><strong>Example</strong><p>Vague: &quot;Improve your marketing.&quot;</p></div>
+<div class="example-card"><strong>Example</strong><p>Specific: &quot;Before increasing your ad budget, check whether your landing page answers these three questions.&quot;</p></div>
+</div><p>The second version gives readers a situation and a clear next step.</p><div class="subhead">You can improve specificity by including:</div><ul><li>A recognizable audience.</li><li>A particular problem.</li><li>A concrete situation.</li><li>A useful number, when accurate.</li><li>A clear outcome or lesson.</li></ul><p>However, specificity should not become exaggeration. Never invent statistics, results, or time frames to make a hook sound impressive.</p><div class="exercise"><div class="exercise-title">Workbook Exercise</div><div class="exercise-note">Rewrite these vague hooks:</div><div class="field"><label>1. Create better content — Improved version</label><textarea data-save="field_16" aria-label="1. Create better content — Improved version"></textarea></div><div class="field"><label>2. Improve your sales — Improved version</label><textarea data-save="field_17" aria-label="2. Improve your sales — Improved version"></textarea></div><div class="field"><label>3. Write stronger captions — Improved version</label><textarea data-save="field_18" aria-label="3. Write stronger captions — Improved version"></textarea></div></div></div></section>
+<section class="book-page" id="chapter-5">
+<div class="page-top"><span>Hook Mastery · Bonus</span><span>Chapter 05</span></div>
+<div class="chapter-opening">
+<div>
+<div class="chapter-number">CHAPTER 05</div>
+<h2>Create Curiosity Without Clickbait</h2>
+</div>
+<div><svg class="chapter-art" viewBox="0 0 320 300" aria-hidden="true">
+      <defs><linearGradient id="g5" x1="0" x2="1"><stop offset="0%" stop-color="#ff8a00"/><stop offset="100%" stop-color="#8b5cf6"/></linearGradient></defs>
+      <g fill="none" stroke="url(#g5)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M70 210 Q160 70 250 210"/><circle cx="160" cy="140" r="45"/><path d="M130 140 H190 M160 110 V170"/><path d="M105 235 H215"/></g>
+    </svg></div>
+</div>
+<div class="section">
+<p>Curiosity encourages people to discover what comes next. It works best when the opening introduces a meaningful question, unexpected contrast, or useful insight.</p><div class="example">
+<div class="example-card"><strong>Example</strong><p>Weak: &quot;You won&#x27;t believe this secret!&quot;</p></div>
+<div class="example-card"><strong>Example</strong><p>Stronger: &quot;The small checkout detail that can confuse first-time buyers.&quot;</p></div>
+</div><p>The stronger version creates interest while identifying the topic.</p><p>Curiosity becomes clickbait when the content fails to deliver the answer suggested by the hook. Your opening should create a reasonable expectation, and the content should fulfil it.</p><div class="subhead">Try using these approaches:</div><ul><li>Introduce a common assumption and question it.</li><li>Highlight a mistake people may overlook.</li><li>Present a useful contrast.</li><li>Hint at a practical lesson.</li><li>Ask a question your audience genuinely wants answered.</li></ul><div class="exercise"><div class="exercise-title">Workbook Exercise</div><div class="exercise-note">Write three curiosity-based hooks about your niche. Under each hook, write the answer your content will provide. If you cannot deliver the promised answer, revise the hook.</div><div class="field"><label>Curiosity hook 1</label><textarea data-save="field_19" aria-label="Curiosity hook 1"></textarea></div><div class="field"><label>Answer 1</label><textarea data-save="field_20" aria-label="Answer 1"></textarea></div><div class="field"><label>Curiosity hook 2</label><textarea data-save="field_21" aria-label="Curiosity hook 2"></textarea></div><div class="field"><label>Answer 2</label><textarea data-save="field_22" aria-label="Answer 2"></textarea></div><div class="field"><label>Curiosity hook 3</label><textarea data-save="field_23" aria-label="Curiosity hook 3"></textarea></div><div class="field"><label>Answer 3</label><textarea data-save="field_24" aria-label="Answer 3"></textarea></div></div></div></section>
+<section class="book-page" id="chapter-6">
+<div class="page-top"><span>Hook Mastery · Bonus</span><span>Chapter 06</span></div>
+<div class="chapter-opening">
+<div>
+<div class="chapter-number">CHAPTER 06</div>
+<h2>Use Emotion and Relatability</h2>
+</div>
+<div><svg class="chapter-art" viewBox="0 0 320 300" aria-hidden="true">
+      <defs><linearGradient id="g6" x1="0" x2="1"><stop offset="0%" stop-color="#ff8a00"/><stop offset="100%" stop-color="#8b5cf6"/></linearGradient></defs>
+      <g fill="none" stroke="url(#g6)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="160" cy="145" r="60"/><path d="M110 175 Q160 215 210 175"/><circle cx="135" cy="130" r="7"/><circle cx="185" cy="130" r="7"/><path d="M80 85 L110 105 M240 85 L210 105"/></g>
+    </svg></div>
+</div>
+<div class="section">
+<p>People respond to content that reflects situations they recognize. Emotion can help your hooks feel personal, relevant, and memorable.</p><p>Common emotional angles include frustration, curiosity, hope, uncertainty, relief, and confidence.</p><div class="example">
+<div class="example-card"><strong>Example</strong><p>&quot;You planned a week of content, then ran out of ideas by Tuesday.&quot;</p></div>
+<div class="example-card"><strong>Example</strong><p>&quot;If writing the first line takes longer than creating the entire post, try this simple routine.&quot;</p></div>
+</div><p>This opening describes a familiar experience for many creators.</p><p>Another example connects a problem with a practical next step.</p><p>The goal is not to manipulate people. Avoid shaming your audience or making them feel inadequate. Instead, demonstrate that you understand their challenges and can offer something useful.</p><div class="exercise"><div class="exercise-title">Workbook Exercise</div><div class="exercise-note">Choose one audience problem. Write three versions:</div><div class="field"><label>A hook that acknowledges frustration</label><textarea data-save="field_25" aria-label="A hook that acknowledges frustration"></textarea></div><div class="field"><label>A hook that offers hope</label><textarea data-save="field_26" aria-label="A hook that offers hope"></textarea></div><div class="field"><label>A hook that introduces curiosity</label><textarea data-save="field_27" aria-label="A hook that introduces curiosity"></textarea></div><div class="field"><label>Select the version that best matches the content you intend to create.</label><textarea data-save="field_28" aria-label="Select the version that best matches the content you intend to create."></textarea></div></div></div></section>
+<section class="book-page" id="chapter-7">
+<div class="page-top"><span>Hook Mastery · Bonus</span><span>Chapter 07</span></div>
+<div class="chapter-opening">
+<div>
+<div class="chapter-number">CHAPTER 07</div>
+<h2>Adapt Hooks to Different Platforms</h2>
+</div>
+<div><svg class="chapter-art" viewBox="0 0 320 300" aria-hidden="true">
+      <defs><linearGradient id="g7" x1="0" x2="1"><stop offset="0%" stop-color="#ff8a00"/><stop offset="100%" stop-color="#8b5cf6"/></linearGradient></defs>
+      <g fill="none" stroke="url(#g7)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><rect x="65" y="75" width="190" height="125" rx="18"/><path d="M90 110 H230 M90 140 H200 M90 170 H170"/><path d="M120 220 H200"/><circle cx="245" cy="235" r="25"/></g>
+    </svg></div>
+</div>
+<div class="section">
+<p>A hook should suit the platform and format where people encounter it.</p><div class="platform"><b>Instagram Reels</b><div><p>Use a concise opening that sounds natural when spoken aloud.</p><p class="small">Example: Before you post another Reel, check these three things.</p></div></div><div class="platform"><b>Instagram carousel</b><div><p>Make the first slide clearly communicate the topic or benefit.</p><p class="small">Example: Five ways to make your content message clearer.</p></div></div><div class="platform"><b>LinkedIn</b><div><p>Start with a relevant observation, experience, or professional lesson.</p><p class="small">Example: Many marketing problems begin before the campaign launches: the offer is unclear.</p></div></div><div class="platform"><b>Email</b><div><p>Make the subject line relevant and easy to understand.</p><p class="small">Example: Three landing-page checks before your next campaign.</p></div></div><p>You can adapt the wording without changing the core message. The hook should also match the content&#x27;s actual value.</p><div class="exercise"><div class="exercise-title">Workbook Exercise</div><div class="exercise-note">Take one topic and write four versions:</div><div class="field"><label>Reel opening</label><textarea data-save="field_29" aria-label="Reel opening"></textarea></div><div class="field"><label>Carousel headline</label><textarea data-save="field_30" aria-label="Carousel headline"></textarea></div><div class="field"><label>LinkedIn opening</label><textarea data-save="field_31" aria-label="LinkedIn opening"></textarea></div><div class="field"><label>Email subject line</label><textarea data-save="field_32" aria-label="Email subject line"></textarea></div></div></div></section>
+<section class="book-page" id="chapter-8">
+<div class="page-top"><span>Hook Mastery · Bonus</span><span>Chapter 08</span></div>
+<div class="chapter-opening">
+<div>
+<div class="chapter-number">CHAPTER 08</div>
+<h2>Rewrite Weak Hooks into Strong Ones</h2>
+</div>
+<div><svg class="chapter-art" viewBox="0 0 320 300" aria-hidden="true">
+      <defs><linearGradient id="g8" x1="0" x2="1"><stop offset="0%" stop-color="#ff8a00"/><stop offset="100%" stop-color="#8b5cf6"/></linearGradient></defs>
+      <g fill="none" stroke="url(#g8)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><rect x="80" y="75" width="160" height="180" rx="15"/><path d="M105 110 H215 M105 145 H215 M105 180 H180"/><path d="M260 100 L285 125 L250 165"/><path d="M270 130 L235 165"/></g>
+    </svg></div>
+</div>
+<div class="section">
+<p>Your first draft does not have to be your final version. Strong writing often comes from identifying what is unclear and improving it.</p><div class="subhead">Use this five-question checklist:</div><ul><li>Is the intended audience clear?</li><li>Does the hook identify a meaningful problem or idea?</li><li>Is the value understandable?</li><li>Does the wording sound natural?</li><li>Can the content fulfil the hook&#x27;s promise?</li></ul><div class="example">
+<div class="example-card"><strong>Example</strong><p>Original: &quot;Marketing tips you need.&quot;</p></div>
+<div class="example-card"><strong>Example</strong><p>Rewrite A: &quot;Three marketing checks to make before launching your next campaign.&quot;</p></div>
+</div><p>Both rewrites improve specificity, but they serve different content angles.</p><p>When rewriting, change one weakness at a time. You might improve the audience reference, simplify the language, add context, or clarify the benefit.</p><div class="exercise"><div class="exercise-title">Workbook Exercise</div><div class="exercise-note">Select five hooks from your old drafts. Write two improved versions of each. Choose the clearest version and explain your decision in one sentence.</div><div class="field"><label>Hook 1 — Original</label><textarea data-save="field_33" aria-label="Hook 1 — Original"></textarea></div><div class="field"><label>Hook 1 — Version A</label><textarea data-save="field_34" aria-label="Hook 1 — Version A"></textarea></div><div class="field"><label>Hook 1 — Version B</label><textarea data-save="field_35" aria-label="Hook 1 — Version B"></textarea></div><div class="field"><label>Hook 1 — Decision</label><textarea data-save="field_36" aria-label="Hook 1 — Decision"></textarea></div><div class="field"><label>Hook 2 — Original</label><textarea data-save="field_37" aria-label="Hook 2 — Original"></textarea></div><div class="field"><label>Hook 2 — Version A</label><textarea data-save="field_38" aria-label="Hook 2 — Version A"></textarea></div><div class="field"><label>Hook 2 — Version B</label><textarea data-save="field_39" aria-label="Hook 2 — Version B"></textarea></div><div class="field"><label>Hook 2 — Decision</label><textarea data-save="field_40" aria-label="Hook 2 — Decision"></textarea></div><div class="field"><label>Hook 3 — Original</label><textarea data-save="field_41" aria-label="Hook 3 — Original"></textarea></div><div class="field"><label>Hook 3 — Version A</label><textarea data-save="field_42" aria-label="Hook 3 — Version A"></textarea></div><div class="field"><label>Hook 3 — Version B</label><textarea data-save="field_43" aria-label="Hook 3 — Version B"></textarea></div><div class="field"><label>Hook 3 — Decision</label><textarea data-save="field_44" aria-label="Hook 3 — Decision"></textarea></div><div class="field"><label>Hook 4 — Original</label><textarea data-save="field_45" aria-label="Hook 4 — Original"></textarea></div><div class="field"><label>Hook 4 — Version A</label><textarea data-save="field_46" aria-label="Hook 4 — Version A"></textarea></div><div class="field"><label>Hook 4 — Version B</label><textarea data-save="field_47" aria-label="Hook 4 — Version B"></textarea></div><div class="field"><label>Hook 4 — Decision</label><textarea data-save="field_48" aria-label="Hook 4 — Decision"></textarea></div><div class="field"><label>Hook 5 — Original</label><textarea data-save="field_49" aria-label="Hook 5 — Original"></textarea></div><div class="field"><label>Hook 5 — Version A</label><textarea data-save="field_50" aria-label="Hook 5 — Version A"></textarea></div><div class="field"><label>Hook 5 — Version B</label><textarea data-save="field_51" aria-label="Hook 5 — Version B"></textarea></div><div class="field"><label>Hook 5 — Decision</label><textarea data-save="field_52" aria-label="Hook 5 — Decision"></textarea></div></div></div></section>
+<section class="book-page" id="chapter-9">
+<div class="page-top"><span>Hook Mastery · Bonus</span><span>Chapter 09</span></div>
+<div class="chapter-opening">
+<div>
+<div class="chapter-number">CHAPTER 09</div>
+<h2>Test, Track, and Improve</h2>
+</div>
+<div><svg class="chapter-art" viewBox="0 0 320 300" aria-hidden="true">
+      <defs><linearGradient id="g9" x1="0" x2="1"><stop offset="0%" stop-color="#ff8a00"/><stop offset="100%" stop-color="#8b5cf6"/></linearGradient></defs>
+      <g fill="none" stroke="url(#g9)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M70 210 H250"/><path d="M90 210 V135 M135 210 V105 M180 210 V150 M225 210 V85"/><path d="M75 75 H125 M75 95 H110"/><circle cx="220" cy="85" r="18"/></g>
+    </svg></div>
+</div>
+<div class="section">
+<p>A hook may sound excellent on paper but perform differently with a real audience. Testing helps you learn which messages deserve further exploration.</p><div class="subhead">Record:</div><ul><li>The original hook.</li><li>The customized version.</li><li>The platform and format.</li><li>The publication date.</li><li>The intended audience.</li><li>The metric relevant to your goal.</li><li>The result and your observations.</li></ul><p>For short-form videos, useful metrics may include watch time and retention. For educational posts, saves and meaningful comments may matter. For lead-generation campaigns, clicks and qualified enquiries can be more informative.</p><p>Do not judge a hook using views alone. A post that attracts attention but reaches the wrong audience may not support your business objective.</p><p>Compare similar content where possible, and treat individual results as clues rather than universal proof.</p><div class="exercise"><div class="exercise-title">Workbook Exercise</div><div class="exercise-note">Choose one upcoming post. Write two hook variations and identify the metric that matters most. After publishing, record the results and one lesson for your next test.</div><div class="field"><label>Original hook</label><textarea data-save="field_53" aria-label="Original hook"></textarea></div><div class="field"><label>Customized version</label><textarea data-save="field_54" aria-label="Customized version"></textarea></div><div class="field"><label>Platform and format</label><textarea data-save="field_55" aria-label="Platform and format"></textarea></div><div class="field"><label>Publication date</label><textarea data-save="field_56" aria-label="Publication date"></textarea></div><div class="field"><label>Intended audience</label><textarea data-save="field_57" aria-label="Intended audience"></textarea></div><div class="field"><label>Metric that matters most</label><textarea data-save="field_58" aria-label="Metric that matters most"></textarea></div><div class="field"><label>Result</label><textarea data-save="field_59" aria-label="Result"></textarea></div><div class="field"><label>Observation</label><textarea data-save="field_60" aria-label="Observation"></textarea></div><div class="field"><label>Lesson for next test</label><textarea data-save="field_61" aria-label="Lesson for next test"></textarea></div></div></div></section>
+<section class="book-page" id="chapter-10">
+<div class="page-top"><span>Hook Mastery · Bonus</span><span>Chapter 10</span></div>
+<div class="chapter-opening">
+<div>
+<div class="chapter-number">CHAPTER 10</div>
+<h2>Complete Your 30-Day Challenge</h2>
+</div>
+<div><svg class="chapter-art" viewBox="0 0 320 300" aria-hidden="true">
+      <defs><linearGradient id="g10" x1="0" x2="1"><stop offset="0%" stop-color="#ff8a00"/><stop offset="100%" stop-color="#8b5cf6"/></linearGradient></defs>
+      <g fill="none" stroke="url(#g10)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="160" cy="150" r="85"/><path d="M160 85 V150 L205 175"/><path d="M160 55 V40 M160 260 V245 M65 150 H50 M270 150 H255"/></g>
+    </svg></div>
+</div>
+<div class="section">
+<p>This final chapter turns the previous lessons into a daily practice plan.</p><h3>Days 1–10: Build the Fundamentals</h3><table><thead><tr><th>Day</th><th>Task</th></tr></thead><tbody><tr><td>1</td><td>Write five hooks about one topic.</td></tr><tr><td>2</td><td>Create an audience snapshot.</td></tr><tr><td>3</td><td>Write problem-based hooks.</td></tr><tr><td>4</td><td>Write question-based hooks.</td></tr><tr><td>5</td><td>Write mistake-based hooks.</td></tr><tr><td>6</td><td>Create how-to hooks.</td></tr><tr><td>7</td><td>Rewrite five vague hooks.</td></tr><tr><td>8</td><td>Make five hooks more specific.</td></tr><tr><td>9</td><td>Write curiosity-based hooks.</td></tr><tr><td>10</td><td>Review your work and select your three strongest hooks.</td></tr></tbody></table><h3>Days 11–20: Expand Your Skills</h3><table><thead><tr><th>Day</th><th>Task</th></tr></thead><tbody><tr><td>11</td><td>Write story-based hooks.</td></tr><tr><td>12</td><td>Create myth-busting hooks.</td></tr><tr><td>13</td><td>Write contrast-based hooks.</td></tr><tr><td>14</td><td>Experiment with emotional angles.</td></tr><tr><td>15</td><td>Adapt one idea to three platforms.</td></tr><tr><td>16</td><td>Write hooks around a customer objection.</td></tr><tr><td>17</td><td>Write hooks about a desired outcome.</td></tr><tr><td>18</td><td>Create five carousel headlines.</td></tr><tr><td>19</td><td>Draft five video openings.</td></tr><tr><td>20</td><td>Rewrite your five weakest hooks.</td></tr></tbody></table><h3>Days 21–30: Apply What You Have Learned</h3><table><thead><tr><th>Day</th><th>Task</th></tr></thead><tbody><tr><td>21</td><td>Choose a hook for a real post.</td></tr><tr><td>22</td><td>Write two alternative versions.</td></tr><tr><td>23</td><td>Ask a target reader which version is clearest.</td></tr><tr><td>24</td><td>Publish or prepare the content.</td></tr><tr><td>25</td><td>Record the relevant baseline metrics.</td></tr><tr><td>26</td><td>Review audience responses.</td></tr><tr><td>27</td><td>Create an improved version based on your observations.</td></tr><tr><td>28</td><td>Build your personal hook swipe file.</td></tr><tr><td>29</td><td>Identify the hook types you use most effectively.</td></tr><tr><td>30</td><td>Review your progress and create a weekly writing routine.</td></tr></tbody></table><div class="subhead">Your Final Review</div><ul><li>Which hook type feels most natural to me?</li><li>Which hook type needs more practice?</li><li>What have I learned about my audience?</li><li>Which hook-writing mistake do I make most often?</li><li>What will I test next?</li></ul><div class="callout">Your goal is not to write perfect hooks every time. Your goal is to develop a repeatable process for writing, reviewing, and improving them.</div><h3>Printable 30-Day Progress Tracker</h3><p>Use this checklist to track your completion.</p><div class="tracker"><label class="track-card"><input type="checkbox" data-track="1"><span>Day 01</span></label><label class="track-card"><input type="checkbox" data-track="2"><span>Day 02</span></label><label class="track-card"><input type="checkbox" data-track="3"><span>Day 03</span></label><label class="track-card"><input type="checkbox" data-track="4"><span>Day 04</span></label><label class="track-card"><input type="checkbox" data-track="5"><span>Day 05</span></label><label class="track-card"><input type="checkbox" data-track="6"><span>Day 06</span></label><label class="track-card"><input type="checkbox" data-track="7"><span>Day 07</span></label><label class="track-card"><input type="checkbox" data-track="8"><span>Day 08</span></label><label class="track-card"><input type="checkbox" data-track="9"><span>Day 09</span></label><label class="track-card"><input type="checkbox" data-track="10"><span>Day 10</span></label><label class="track-card"><input type="checkbox" data-track="11"><span>Day 11</span></label><label class="track-card"><input type="checkbox" data-track="12"><span>Day 12</span></label><label class="track-card"><input type="checkbox" data-track="13"><span>Day 13</span></label><label class="track-card"><input type="checkbox" data-track="14"><span>Day 14</span></label><label class="track-card"><input type="checkbox" data-track="15"><span>Day 15</span></label><label class="track-card"><input type="checkbox" data-track="16"><span>Day 16</span></label><label class="track-card"><input type="checkbox" data-track="17"><span>Day 17</span></label><label class="track-card"><input type="checkbox" data-track="18"><span>Day 18</span></label><label class="track-card"><input type="checkbox" data-track="19"><span>Day 19</span></label><label class="track-card"><input type="checkbox" data-track="20"><span>Day 20</span></label><label class="track-card"><input type="checkbox" data-track="21"><span>Day 21</span></label><label class="track-card"><input type="checkbox" data-track="22"><span>Day 22</span></label><label class="track-card"><input type="checkbox" data-track="23"><span>Day 23</span></label><label class="track-card"><input type="checkbox" data-track="24"><span>Day 24</span></label><label class="track-card"><input type="checkbox" data-track="25"><span>Day 25</span></label><label class="track-card"><input type="checkbox" data-track="26"><span>Day 26</span></label><label class="track-card"><input type="checkbox" data-track="27"><span>Day 27</span></label><label class="track-card"><input type="checkbox" data-track="28"><span>Day 28</span></label><label class="track-card"><input type="checkbox" data-track="29"><span>Day 29</span></label><label class="track-card"><input type="checkbox" data-track="30"><span>Day 30</span></label></div></div></section>
+<section class="book-page" id="completion">
+<div class="page-top"><span>Hook Mastery · Bonus</span><span>Completion</span></div>
+<div class="section" style="text-align:center;padding-top:80px">
+<div class="chapter-number">30 DAYS COMPLETE</div>
+<h2>Your Hook-Writing Habit Starts Here</h2>
+<p style="max-width:700px;margin:0 auto 30px">Consistent practice, audience understanding, and honest testing matter more than memorizing hundreds of formulas. Use this challenge to build a hook-writing habit you can continue after the 30 days end.</p>
+<div class="callout" style="text-align:left">Your goal is not to write perfect hooks every time. Your goal is to develop a repeatable process for writing, reviewing, and improving them.</div>
+</div>
+</section>
+<div class="footer"><span>Hook Mastery · 30-Day Hook Writing Challenge</span><span>Interactive Bonus Workbook</span></div>
+</div></div>
+<script>
+(function(){
+ const KEY='hook_mastery_30_day_challenge_v1';
+ const fields=[...document.querySelectorAll('[data-save]')];
+ const tracks=[...document.querySelectorAll('[data-track]')];
+ function save(){
+   const data={};
+   fields.forEach(e=>data[e.dataset.save]=e.value);
+   tracks.forEach(e=>data['track_'+e.dataset.track]=e.checked);
+   localStorage.setItem(KEY,JSON.stringify(data));
+   document.getElementById('saveStatus').textContent='Saved';
+   setTimeout(()=>document.getElementById('saveStatus').textContent='Auto-saved',900);
+ }
+ function load(){
+   try{
+     const data=JSON.parse(localStorage.getItem(KEY)||'{}');
+     fields.forEach(e=>{if(data[e.dataset.save]!==undefined)e.value=data[e.dataset.save]});
+     tracks.forEach(e=>{e.checked=!!data['track_'+e.dataset.track]});
+   }catch(e){}
+   update();
+ }
+ function update(){
+   const total=fields.length+tracks.length;
+   let done=tracks.filter(e=>e.checked).length;
+   fields.forEach(e=>{if(e.value.trim())done++});
+   const pct=total?Math.round(done/total*100):0;
+   document.getElementById('progressText').textContent=pct+'% completed';
+   document.getElementById('progressBar').style.width=pct+'%';
+ }
+ fields.forEach(e=>e.addEventListener('input',()=>{save();update()}));
+ tracks.forEach(e=>e.addEventListener('change',()=>{save();update()}));
+ window.addEventListener('beforeunload',save);
+ load();
+})();
+</script>
+</body></html>

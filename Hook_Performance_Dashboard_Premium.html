@@ -1,0 +1,997 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#07080c">
+<title>Hook Performance Dashboard™ | Digital Vault</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* ===========================================================
+   Hook Performance Dashboard — premium edition
+   =========================================================== */
+:root{
+  --bg:#07080c;
+  --ink:#ECEDF4;
+  --muted:#9FA3B6;
+  --faint:#6E7287;
+  --line:rgba(255,255,255,.10);
+  --line-2:rgba(255,255,255,.18);
+  --panel:linear-gradient(165deg,rgba(255,255,255,.055),rgba(255,255,255,.018));
+  --ac:#FF7A2F;
+  --ac-soft:rgba(255,122,47,.14);
+  --ok:#2ED3A7;
+  --warn:#FFB45C;
+  --bad:#FF6B86;
+  --r:18px;
+  --sans:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --disp:"Fraunces","Iowan Old Style",Georgia,serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.65 var(--sans);
+  -webkit-font-smoothing:antialiased;
+  background-image:
+    radial-gradient(900px 520px at 88% -8%,rgba(255,122,47,.13),transparent 62%),
+    radial-gradient(760px 520px at 2% 8%,rgba(139,92,246,.13),transparent 60%),
+    radial-gradient(700px 500px at 60% 110%,rgba(34,211,197,.09),transparent 60%);
+  background-attachment:fixed;
+}
+body[data-lang="en"] [data-l="hi"]{display:none!important}
+body[data-lang="hi"] [data-l="en"]{display:none!important}
+
+/* ---------------- top bar ---------------- */
+.top{
+  position:sticky;top:0;z-index:40;
+  display:flex;align-items:center;gap:14px;
+  padding:12px clamp(14px,4vw,40px);
+  background:rgba(7,8,12,.82);backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--line);
+}
+.logo{display:flex;align-items:center;gap:10px;min-width:0}
+.logo .glyph{
+  width:30px;height:30px;border-radius:9px;flex:none;
+  background:linear-gradient(140deg,#FF9A4D,#FF4F72 55%,#8B5CF6);
+  position:relative;
+}
+.logo .glyph::after{
+  content:"";position:absolute;inset:0;
+  background:
+    radial-gradient(circle at 50% 36%,rgba(255,255,255,.95) 2.1px,transparent 2.4px),
+    linear-gradient(transparent,transparent);
+  -webkit-mask:
+    radial-gradient(circle at 50% 36%,#000 2.1px,transparent 2.4px),
+    linear-gradient(#000,#000);
+}
+.logo .glyph i{
+  position:absolute;left:50%;top:34%;width:9px;height:12px;
+  border:2.1px solid #fff;border-top:0;border-right:0;
+  border-radius:0 0 0 9px;transform:translateX(-50%);
+}
+.logo b{font-size:12.5px;letter-spacing:.16em;font-weight:800;white-space:nowrap}
+.logo b em{font-style:normal;color:#FFAE73}
+.logo small{
+  display:block;font-size:9.5px;letter-spacing:.2em;color:var(--faint);
+  font-weight:700;margin-top:1px;white-space:nowrap;
+}
+.top .sp{flex:1}
+.bonus{
+  font-size:10px;letter-spacing:.18em;font-weight:800;color:var(--faint);
+  white-space:nowrap;
+}
+@media(max-width:720px){.bonus{display:none}}
+
+.btn{
+  font:inherit;font-weight:700;font-size:13.5px;cursor:pointer;
+  border:1px solid var(--line-2);background:rgba(255,255,255,.05);
+  color:var(--ink);border-radius:11px;padding:9px 15px;
+  transition:border-color .16s,background .16s,transform .12s;
+}
+.btn:hover{border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.1)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{
+  border:0;color:#2A1304;font-weight:800;
+  background:linear-gradient(100deg,#FFB873,#FF7A2F);
+  box-shadow:0 8px 26px rgba(255,122,47,.3);
+}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.sm{padding:7px 12px;font-size:12.5px;border-radius:9px}
+.langbtn{
+  font:800 11.5px/1 var(--mono);letter-spacing:.1em;
+  border:1px solid var(--line-2);background:rgba(255,255,255,.06);
+  color:var(--ink);border-radius:999px;padding:8px 12px;cursor:pointer;flex:none;
+}
+.langbtn:hover{border-color:rgba(255,255,255,.45)}
+
+/* ---------------- shell ---------------- */
+main{max-width:1320px;margin:0 auto;padding:26px clamp(14px,3.4vw,38px) 80px}
+
+/* ---------------- cover ---------------- */
+.cover{
+  position:relative;overflow:hidden;border-radius:30px;
+  border:1px solid var(--line-2);
+  background:
+    linear-gradient(135deg,rgba(255,122,47,.16),transparent 42%),
+    linear-gradient(300deg,rgba(139,92,246,.2),transparent 46%),
+    linear-gradient(170deg,#141622,#0B0C13 72%);
+  padding:clamp(28px,5vw,60px);
+  display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);
+  gap:clamp(20px,4vw,48px);align-items:center;
+}
+.cover::before{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:
+    linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);
+  background-size:46px 46px;
+  -webkit-mask:radial-gradient(70% 70% at 30% 20%,#000,transparent 75%);
+          mask:radial-gradient(70% 70% at 30% 20%,#000,transparent 75%);
+}
+.cover>*{position:relative}
+.eyebrow{
+  display:inline-block;font:800 10px/1 var(--mono);letter-spacing:.22em;
+  color:#FFC79E;border:1px solid rgba(255,174,115,.42);
+  background:rgba(255,122,47,.12);border-radius:999px;padding:8px 13px;
+}
+.cover h1{
+  font:600 clamp(34px,6.4vw,66px)/0.98 var(--disp);
+  letter-spacing:-.025em;margin:20px 0 0;
+}
+.cover h1 span{display:block}
+.cover h1 .accent{
+  background:linear-gradient(95deg,#FFB16F,#FF5B78 48%,#B79BFF);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.cover .blurb{color:#CFD0DC;max-width:56ch;margin:18px 0 0;font-size:16.5px}
+.cover .cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.cover-art{width:100%;max-width:440px;margin-inline:auto;display:block}
+@media(max-width:900px){
+  .cover{grid-template-columns:1fr;text-align:left}
+  .cover-art{max-width:320px;margin-top:6px}
+}
+
+/* ---------------- stat strip ---------------- */
+.stats{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:12px;margin:20px 0 0;
+}
+.stat{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--r);
+  padding:16px 17px;position:relative;overflow:hidden;
+}
+.stat::after{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:3px;
+  background:linear-gradient(var(--sc,#FF7A2F),transparent);
+}
+.stat strong{
+  display:block;font:800 27px/1.1 var(--sans);letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums;
+}
+.stat span{
+  display:block;margin-top:7px;font:800 9.5px/1.35 var(--mono);
+  letter-spacing:.14em;text-transform:uppercase;color:var(--faint);
+}
+@media(max-width:980px){.stats{grid-template-columns:repeat(2,1fr)}}
+
+/* ---------------- nav tabs ---------------- */
+.tabs{
+  display:flex;gap:8px;margin:24px 0 6px;overflow-x:auto;
+  padding-bottom:4px;scrollbar-width:none;
+}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  display:inline-flex;align-items:center;gap:8px;white-space:nowrap;
+  font:700 13.5px/1 var(--sans);cursor:pointer;
+  border:1px solid var(--line);background:rgba(255,255,255,.035);
+  color:var(--muted);border-radius:12px;padding:11px 15px;
+  transition:color .16s,border-color .16s,background .16s;
+}
+.tab .vmark{width:16px;height:16px;flex:none;opacity:.85}
+.tab:hover{color:var(--ink);border-color:var(--line-2)}
+.tab.active{
+  color:#fff;border-color:transparent;
+  background:linear-gradient(140deg,var(--tc,#FF7A2F),color-mix(in srgb,var(--tc,#FF7A2F) 55%,#8B5CF6));
+  box-shadow:0 8px 24px color-mix(in srgb,var(--tc,#FF7A2F) 28%,transparent);
+}
+
+/* ---------------- views ---------------- */
+.view{display:none;animation:rise .32s ease both}
+.view.active{display:block}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.vhead{
+  display:flex;justify-content:space-between;align-items:flex-end;gap:16px;
+  margin:30px 0 16px;padding-bottom:14px;border-bottom:1px solid var(--line);
+}
+.vhead .vt{display:flex;align-items:center;gap:12px}
+.vhead .vmark{width:26px;height:26px;color:var(--ac);flex:none}
+.vhead h2{
+  font:600 clamp(22px,3vw,30px)/1.18 var(--disp);
+  letter-spacing:-.018em;margin:0;
+}
+.vhead p{margin:6px 0 0;color:var(--muted);font-size:14px;max-width:68ch}
+@media(max-width:700px){.vhead{display:block}.vhead .btn{margin-top:12px}}
+
+.panel{
+  background:var(--panel);border:1px solid var(--line);border-radius:22px;
+  padding:clamp(18px,2.6vw,26px);position:relative;
+}
+.panel+.panel{margin-top:14px}
+.panel h3{
+  font:700 16.5px/1.3 var(--sans);letter-spacing:-.01em;margin:0 0 14px;
+  display:flex;align-items:center;gap:9px;
+}
+.panel h3::before{
+  content:"";width:7px;height:7px;border-radius:2px;flex:none;
+  background:var(--ac);box-shadow:0 0 0 3px var(--ac-soft);
+}
+.panel h3+h3{margin-top:22px}
+.panel p{color:var(--muted);font-size:14.2px;margin:0 0 10px}
+.panel p:last-child{margin-bottom:0}
+.panel p b{color:var(--ink);font-weight:700}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+
+/* decision questions */
+.qlist{counter-reset:q;list-style:none;margin:0;padding:0}
+.qlist li{
+  counter-increment:q;display:flex;gap:13px;align-items:flex-start;
+  padding:11px 0;border-top:1px solid var(--line);color:var(--ink);font-size:14.8px;
+}
+.qlist li:first-child{border-top:0;padding-top:0}
+.qlist li::before{
+  content:counter(q);flex:none;width:25px;height:25px;border-radius:8px;
+  display:grid;place-items:center;font:800 11.5px var(--mono);
+  color:var(--ac);background:var(--ac-soft);
+  border:1px solid color-mix(in srgb,var(--ac) 35%,transparent);
+}
+
+/* result legend */
+.legend{display:grid;gap:10px}
+.legend div{
+  display:flex;gap:11px;align-items:flex-start;
+  font-size:14px;color:var(--muted);line-height:1.5;
+}
+.pill{
+  flex:none;font:800 10.5px/1 var(--mono);letter-spacing:.06em;
+  border-radius:999px;padding:6px 10px;border:1px solid;
+}
+.pill.s{color:#5BE3BC;border-color:rgba(46,211,167,.45);background:rgba(46,211,167,.12)}
+.pill.p{color:#FFC98A;border-color:rgba(255,180,92,.45);background:rgba(255,180,92,.12)}
+.pill.n{color:#FF9DAF;border-color:rgba(255,107,134,.42);background:rgba(255,107,134,.12)}
+
+/* ---------------- forms ---------------- */
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.row+.row,.row+.row3,.row3+.row3,.row3+.row{margin-top:12px}
+@media(max-width:820px){.row,.row3{grid-template-columns:1fr}}
+.f label,.scoreitem label,label.lbl{
+  display:block;font:800 9.5px/1.4 var(--mono);letter-spacing:.14em;
+  text-transform:uppercase;color:#A7AABA;margin:0 0 6px;
+}
+input,select,textarea{
+  width:100%;font:inherit;font-size:14.5px;color:var(--ink);
+  background:rgba(6,7,11,.75);border:1px solid var(--line-2);
+  border-radius:12px;padding:11px 13px;transition:border-color .15s,box-shadow .15s;
+}
+input::placeholder,textarea::placeholder{color:#60637a}
+input:focus,select:focus,textarea:focus{
+  outline:0;border-color:color-mix(in srgb,var(--ac) 65%,transparent);
+  box-shadow:0 0 0 3px var(--ac-soft);
+}
+textarea{min-height:104px;resize:vertical;line-height:1.6}
+select{
+  appearance:none;cursor:pointer;padding-right:36px;
+  background-image:linear-gradient(45deg,transparent 50%,#8E92A6 50%),
+                   linear-gradient(135deg,#8E92A6 50%,transparent 50%);
+  background-position:calc(100% - 19px) 51%,calc(100% - 14px) 51%;
+  background-size:5px 5px,5px 5px;background-repeat:no-repeat;
+}
+input[type=date]::-webkit-calendar-picker-indicator{filter:invert(.7);cursor:pointer}
+.f+.f{margin-top:12px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+
+/* ---------------- tables ---------------- */
+.tablewrap{
+  overflow:auto;border:1px solid var(--line);border-radius:18px;margin-top:16px;
+  background:rgba(255,255,255,.015);
+}
+table{width:100%;border-collapse:collapse;min-width:720px;font-size:13.2px}
+th{
+  position:sticky;top:0;z-index:1;
+  background:#171926;color:#FFC79E;text-align:left;
+  font:800 9.5px/1.3 var(--mono);letter-spacing:.13em;text-transform:uppercase;
+  padding:13px 12px;border-bottom:1px solid var(--line);white-space:nowrap;
+}
+td{
+  padding:12px;border-top:1px solid var(--line);vertical-align:top;
+  color:#D6D8E4;font-variant-numeric:tabular-nums;
+}
+td:first-child{font:700 12px var(--mono);color:#9FA3B6;white-space:nowrap}
+tbody tr:hover td{background:rgba(255,255,255,.035)}
+.empty{
+  text-align:center;color:var(--faint);padding:30px 16px!important;
+  font-size:13.5px;font-variant-numeric:normal;
+}
+.empty:first-child{font-family:var(--sans);color:var(--faint)}
+.tag{
+  display:inline-block;font:800 10.5px/1 var(--mono);letter-spacing:.04em;
+  border-radius:999px;padding:6px 9px;
+  border:1px solid var(--line-2);color:#FFC79E;white-space:nowrap;
+}
+.tag.s{color:#5BE3BC;border-color:rgba(46,211,167,.45);background:rgba(46,211,167,.1)}
+.tag.p{color:#FFC98A;border-color:rgba(255,180,92,.45);background:rgba(255,180,92,.1)}
+.tag.n{color:#FF9DAF;border-color:rgba(255,107,134,.42);background:rgba(255,107,134,.1)}
+
+/* ---------------- scorecard ---------------- */
+.scorewrap{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:22px;align-items:start}
+@media(max-width:980px){.scorewrap{grid-template-columns:1fr}}
+.scoregrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin-top:14px;align-items:start}
+@media(max-width:860px){.scoregrid{grid-template-columns:repeat(2,1fr)}}
+.scoreitem{
+  background:rgba(6,7,11,.6);border:1px solid var(--line);
+  border-radius:14px;padding:12px;
+}
+.scoreitem input{padding:9px 11px;text-align:center;font-weight:700}
+.meter{height:4px;border-radius:99px;background:rgba(255,255,255,.1);margin-top:9px;overflow:hidden}
+.meter i{
+  display:block;height:100%;border-radius:99px;
+  background:linear-gradient(90deg,#FF7A2F,#8B5CF6);
+  transition:width .22s ease;
+}
+.scorebox{
+  background:var(--panel);border:1px solid var(--line);border-radius:20px;
+  padding:22px 18px;text-align:center;position:relative;
+}
+.ring{width:150px;height:150px;display:block;margin:0 auto}
+.ringnum{
+  position:absolute;left:0;right:0;top:78px;
+  font:800 27px/1 var(--sans);letter-spacing:-.02em;font-variant-numeric:tabular-nums;
+}
+.ringnum small{display:block;font:800 9.5px/1 var(--mono);letter-spacing:.16em;color:var(--faint);margin-top:7px}
+.decision{
+  display:inline-block;margin-top:14px;font:800 11px/1 var(--mono);
+  letter-spacing:.14em;border-radius:999px;padding:9px 14px;border:1px solid;
+}
+.decision.go{color:#5BE3BC;border-color:rgba(46,211,167,.45);background:rgba(46,211,167,.12)}
+.decision.mid{color:#FFC98A;border-color:rgba(255,180,92,.45);background:rgba(255,180,92,.12)}
+.decision.low{color:#FF9DAF;border-color:rgba(255,107,134,.42);background:rgba(255,107,134,.12)}
+.scorebox .hint{margin:13px 0 0;color:var(--faint);font-size:12.6px;line-height:1.5}
+
+/* ---------------- notes ---------------- */
+.note{
+  border:1px solid color-mix(in srgb,var(--ac) 32%,transparent);
+  background:var(--ac-soft);border-left:3px solid var(--ac);
+  border-radius:0 14px 14px 0;padding:14px 17px;margin:16px 0 0;
+  color:#DCDCE6;font-size:14px;line-height:1.6;
+}
+.note b{color:#fff}
+
+/* ---------------- guide ---------------- */
+.steps{counter-reset:s;list-style:none;margin:0;padding:0}
+.steps li{
+  counter-increment:s;position:relative;padding:0 0 22px 52px;
+}
+.steps li::before{
+  content:counter(s);position:absolute;left:0;top:-2px;
+  width:34px;height:34px;border-radius:11px;display:grid;place-items:center;
+  font:800 13px var(--mono);color:#2A1304;
+  background:linear-gradient(140deg,#FFB873,#FF7A2F);
+}
+.steps li::after{
+  content:"";position:absolute;left:17px;top:38px;bottom:4px;width:1px;
+  background:linear-gradient(var(--line),transparent);
+}
+.steps li:last-child{padding-bottom:0}
+.steps li:last-child::after{display:none}
+.steps b{display:block;font-size:15.5px;margin-bottom:5px;color:var(--ink)}
+.steps span{color:var(--muted);font-size:14.2px;line-height:1.62}
+
+.defs{display:grid;gap:11px;margin:0}
+.defs .d{
+  display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:baseline;
+  padding:11px 0;border-top:1px solid var(--line);
+}
+.defs .d:first-child{border-top:0;padding-top:0}
+.defs dt{
+  font:700 12.5px/1.4 var(--mono);color:#FFC79E;white-space:nowrap;
+}
+.defs dd{margin:0;color:var(--muted);font-size:14px;line-height:1.58}
+@media(max-width:620px){.defs .d{grid-template-columns:1fr;gap:3px}}
+
+.olist{margin:0;padding-left:20px;color:var(--muted);font-size:14.2px}
+.olist li{margin:0 0 9px;line-height:1.6}
+.olist li:last-child{margin-bottom:0}
+
+/* ---------------- footer ---------------- */
+.colophon{
+  margin-top:44px;padding-top:20px;border-top:1px solid var(--line);
+  color:var(--faint);font-size:12px;line-height:1.75;
+}
+.colophon b{
+  display:block;color:#9FA3B6;font:800 10px/1.6 var(--mono);letter-spacing:.16em;
+}
+
+/* ---------------- toast ---------------- */
+.toast{
+  position:fixed;left:50%;bottom:26px;transform:translate(-50%,24px);
+  display:flex;align-items:center;gap:10px;z-index:90;
+  background:#14161F;border:1px solid var(--line-2);border-radius:13px;
+  padding:12px 18px;font-weight:700;font-size:14px;
+  box-shadow:0 20px 48px rgba(0,0,0,.6);
+  opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast svg{width:17px;height:17px;stroke:#2ED3A7;stroke-width:2.6;fill:none;flex:none}
+.toast.warn svg{stroke:#FFB45C}
+
+/* ---------------- print ---------------- */
+@media print{
+  @page{size:A4;margin:14mm}
+  body{
+    background:#fff!important;color:#15161C!important;
+    background-image:none!important;font-size:11pt;
+  }
+  .top,.tabs,.actions,.cover .cta,.toast,.langbtn{display:none!important}
+  main{max-width:none;padding:0}
+  .cover{
+    background:#fff!important;border:1px solid #D8D8E0;border-radius:0;
+    color:#15161C;padding:0 0 18mm;display:block;break-after:page;
+  }
+  .cover::before{display:none}
+  .cover h1{color:#15161C}
+  .cover h1 .accent{
+    background:none!important;-webkit-background-clip:border-box!important;
+    background-clip:border-box!important;color:#C9541A!important;
+  }
+  .cover .blurb{color:#45474F}
+  .eyebrow{color:#C9541A;border-color:#E6C3AA;background:#FBF1EA}
+  .cover-art{max-width:200px;margin:16px 0 0}
+  .view{display:block!important;animation:none}
+  .view+.view{break-before:page}
+  .stats{grid-template-columns:repeat(4,1fr)}
+  .stat,.panel,.scorebox,.tablewrap,.scoreitem{
+    background:#fff!important;border:1px solid #D8D8E0!important;
+    break-inside:avoid;box-shadow:none!important;
+  }
+  .stat::after{display:none}
+  .stat strong{color:#15161C}
+  .stat span,.panel p,.steps span,.defs dd,.olist,.colophon{color:#45474F!important}
+  .vhead h2,.panel h3,.steps b,.qlist li{color:#15161C!important}
+  .vhead,.vhead p{border-color:#D8D8E0}
+  th{background:#F2F2F6!important;color:#15161C!important}
+  td{color:#2A2C36!important;border-color:#E2E2E8}
+  input,select,textarea{
+    background:#fff!important;color:#15161C!important;border:1px solid #D8D8E0!important;
+  }
+  .note{background:#FBF1EA!important;border-color:#E6C3AA!important;color:#2A2C36!important}
+  .note b{color:#15161C}
+  .defs dt{color:#C9541A!important}
+  .tag,.pill,.decision{border-color:#CFCFD8!important;color:#45474F!important;background:#F6F6F9!important}
+  table{min-width:0;font-size:8.6pt}
+}
+
+/* ---------------- scoring guide (added on request) ---------------- */
+.howbar{display:flex;justify-content:flex-end;margin:-4px 0 12px}
+.btn.ghost{background:transparent}
+.scoreitem label{display:flex;align-items:center;gap:7px}
+.scoreitem label .q{
+  margin-left:auto;flex:none;width:17px;height:17px;border-radius:50%;
+  display:grid;place-items:center;cursor:pointer;
+  border:1px solid var(--line-2);background:rgba(255,255,255,.06);
+  color:#A7AABA;font:800 10px/1 var(--mono);padding:0;
+  transition:color .15s,border-color .15s,background .15s;
+}
+.scoreitem label .q:hover{color:#fff;border-color:rgba(255,255,255,.45)}
+.scoreitem label .q.on{
+  color:#2A1304;border-color:transparent;
+  background:linear-gradient(140deg,#FFB873,#FF7A2F);
+}
+.crit{
+  display:none;margin-top:10px;padding-top:10px;
+  border-top:1px solid var(--line);
+  color:var(--muted);font-size:12.6px;line-height:1.58;
+}
+.crit.show{display:block}
+
+.howto{
+  display:none;border:1px solid var(--line);border-radius:18px;
+  background:rgba(255,255,255,.03);padding:20px 22px;margin:0 0 16px;
+}
+.howto.show{display:block}
+.howto .hh{
+  font:600 17px/1.3 var(--sans);letter-spacing:-.01em;color:var(--ink,#ECEDF4);
+  margin:0 0 16px;
+}
+.howto .sub{
+  font:800 9.5px/1 var(--mono);letter-spacing:.16em;color:var(--faint);
+  margin:0 0 11px;
+}
+.howto .sub+.bands,.howto .sub+.habits{margin-bottom:20px}
+.bands{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:9px}
+.band{
+  background:rgba(6,7,11,.55);border:1px solid var(--line);border-radius:12px;
+  padding:11px 13px;
+}
+.band b{display:block;font:800 13px/1 var(--mono);color:var(--ac);letter-spacing:.04em}
+.band span{display:block;margin-top:6px;color:var(--muted);font-size:12.6px;line-height:1.45}
+.habits{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.habits li{
+  display:grid;gap:3px;padding:12px 0;border-top:1px solid var(--line);
+}
+.habits li:first-child{border-top:0;padding-top:0}
+.habits li:last-child{padding-bottom:0}
+.habits b{font-size:14px;color:#E4E5EE;font-weight:700}
+.habits span{color:var(--muted);font-size:13.4px;line-height:1.58}
+
+@media print{
+  .howbar,.scoreitem label .q{display:none!important}
+  .howto,.crit{display:block!important;background:#fff!important;
+    border-color:#D8D8E0!important;break-inside:avoid}
+  .howto .hh,.habits b{color:#15161C!important}
+  .howto .sub,.band span,.habits span,.crit{color:#45474F!important}
+  .band{background:#FAF7F1!important;border-color:#D8D8E0!important}
+  .band b{color:#C9541A!important}
+}
+
+</style>
+</head>
+<body data-lang="en">
+
+<header class="top">
+  <div class="logo">
+    <span class="glyph"><i></i></span>
+    <span>
+      <b>DIGITAL <em>VAULT</em></b>
+      <small>/ BONUS TOOL</small>
+    </span>
+  </div>
+  <div class="sp"></div>
+  <span class="bonus">HOOK MASTERY • BONUS 04</span>
+  <button class="langbtn" id="langBtn" type="button" aria-label="Language"><b>EN</b></button>
+  <button class="btn sm" data-act="print"><span data-l="en">Print / Save PDF</span><span data-l="hi">Print / PDF Save</span></button>
+</header>
+
+<main>
+<section class="cover" id="cover"><div><span class="eyebrow">THE PERFORMANCE SYSTEM · BONUS TOOL</span><h1><span>HOOK PERFORMANCE</span><span class="accent">DASHBOARD™</span></h1><p class="blurb"><span data-l="en">Create, score, test, learn from, and improve hooks. Track what you publish, compare actual performance, and build a repeatable library of winning hook patterns.</span><span data-l="hi">Hooks banaiye, score kijiye, test kijiye, unse seekhiye aur behtar kijiye. Jo aap publish karte hain usse track kijiye, actual performance compare kijiye, aur winning hook patterns ki ek repeatable library banaiye.</span></p><div class="cta"><button class="btn primary" data-go="tracker"><span data-l="en">Start Tracking Hooks →</span><span data-l="hi">Hooks Track Karna Shuru Kijiye →</span></button><button class="btn" data-go="guide"><span data-l="en">How to Use</span><span data-l="hi">Kaise Use Kare</span></button></div></div>
+<svg class="cover-art" viewBox="0 0 400 290" fill="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="gc1" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#FF7A2F"/><stop offset=".5" stop-color="#FF4F72"/>
+      <stop offset="1" stop-color="#8B5CF6"/>
+    </linearGradient>
+    <linearGradient id="gc2" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#8B5CF6"/><stop offset="1" stop-color="#22D3C5"/>
+    </linearGradient>
+    <linearGradient id="gc3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#22D3C5"/><stop offset="1" stop-color="#FFB45C"/>
+    </linearGradient>
+  </defs>
+  <!-- gauge -->
+  <path d="M40 232a106 106 0 0 1 212 0" stroke="#ffffff1f" stroke-width="16"
+        stroke-linecap="round"/>
+  <path d="M40 232a106 106 0 0 1 164-89" stroke="url(#gc1)" stroke-width="16"
+        stroke-linecap="round"/>
+  <circle cx="146" cy="232" r="9" fill="#fff" opacity=".9"/>
+  <path d="M146 232 208 158" stroke="#fff" stroke-width="5" stroke-linecap="round"
+        opacity=".9"/>
+  <!-- ticks -->
+  <g stroke="#ffffff55" stroke-width="3" stroke-linecap="round">
+    <path d="M58 204 70 199"/><path d="M80 166 90 174"/><path d="M118 142 123 154"/>
+    <path d="M169 142 164 154"/><path d="M207 166 197 174"/><path d="M229 204 217 199"/>
+  </g>
+  <rect x="196" y="216" width="16" height="34" rx="5" fill="url(#gc2)" opacity="0.35"/><rect x="226" y="198" width="16" height="52" rx="5" fill="url(#gc2)" opacity="0.46"/><rect x="256" y="206" width="16" height="44" rx="5" fill="url(#gc2)" opacity="0.57"/><rect x="286" y="180" width="16" height="70" rx="5" fill="url(#gc2)" opacity="0.68"/><rect x="316" y="162" width="16" height="88" rx="5" fill="url(#gc2)" opacity="0.79"/><rect x="346" y="138" width="16" height="112" rx="5" fill="url(#gc2)" opacity="0.90"/>
+  <polyline points="204,196 234,176 264,184 294,150 324,124 354,96" stroke="url(#gc3)" stroke-width="4"
+            stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="204" cy="196" r="4" fill="#fff" opacity=".85"/><circle cx="234" cy="176" r="4" fill="#fff" opacity=".85"/><circle cx="264" cy="184" r="4" fill="#fff" opacity=".85"/><circle cx="294" cy="150" r="4" fill="#fff" opacity=".85"/><circle cx="324" cy="124" r="4" fill="#fff" opacity=".85"/><circle cx="354" cy="96" r="4" fill="#fff" opacity=".85"/>
+</svg>
+</section>
+<div class="stats"><div class="stat" style="--sc:#FF7A2F"><strong id="totalHooks">0</strong><span>Total Hooks</span></div><div class="stat" style="--sc:#8B5CF6"><strong id="avgScore">—</strong><span>Average Hook Score / 80</span></div><div class="stat" style="--sc:#22D3C5"><strong id="published">0</strong><span>Published / Testing</span></div><div class="stat" style="--sc:#2ED3A7"><strong id="winning">0</strong><span>Winning Tests</span></div><div class="stat" style="--sc:#5B8CFF"><strong id="tests">0</strong><span>Tests Logged</span></div><div class="stat" style="--sc:#FFB45C"><strong id="views">0</strong><span>Total Views / Impressions</span></div><div class="stat" style="--sc:#FF6B86"><strong id="leads">0</strong><span>Total Leads</span></div><div class="stat" style="--sc:#B79BFF"><strong id="sales">0</strong><span>Total Sales</span></div></div>
+<nav class="tabs"><button class="tab active" data-view="overview" style="--tc:#FF7A2F"><svg class="vmark" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+      <rect x="4" y="5" width="7.5" height="7" rx="2"/><rect x="14.5" y="5" width="7.5" height="7" rx="2"/>
+      <rect x="4" y="15" width="18" height="6" rx="2"/>
+      <path d="M6.5 19.5 10 17l3 1.5 3.5-3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Overview</span></button><button class="tab" data-view="tracker" style="--tc:#8B5CF6"><svg class="vmark" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+      <rect x="3.5" y="4.5" width="19" height="5" rx="1.8"/>
+      <rect x="3.5" y="11.5" width="19" height="5" rx="1.8"/>
+      <rect x="3.5" y="18.5" width="11" height="4" rx="1.8"/>
+      <circle cx="7" cy="7" r="1.1" fill="currentColor" stroke="none"/>
+      <circle cx="7" cy="14" r="1.1" fill="currentColor" stroke="none"/></svg><span>Hook Tracker</span></button><button class="tab" data-view="scorecard" style="--tc:#22D3C5"><svg class="vmark" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+      <circle cx="13" cy="13" r="4.2"/>
+      <path d="M13 3.2v2.4M13 20.4v2.4M3.2 13h2.4M20.4 13h2.4
+               M6.1 6.1l1.7 1.7M18.2 18.2l1.7 1.7M19.9 6.1l-1.7 1.7M7.8 18.2l-1.7 1.7"
+            stroke-linecap="round"/></svg><span>Hook Scorecard</span></button><button class="tab" data-view="testing" style="--tc:#5B8CFF"><svg class="vmark" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+      <path d="M4 20.5V5M4 20.5h17" stroke-linecap="round"/>
+      <path d="M7 16.5l4-4 3.5 2.5L21 8" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="11" cy="12.5" r="1.4" fill="currentColor" stroke="none"/>
+      <circle cx="21" cy="8" r="1.4" fill="currentColor" stroke="none"/></svg><span>Testing Log</span></button><button class="tab" data-view="winners" style="--tc:#FFB45C"><svg class="vmark" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+      <path d="M8 21v-6M13 21V8M18 21v-9" stroke-linecap="round"/>
+      <path d="M13 4.2l1.5 2.6 2.9.5-2.1 2.1.5 2.9-2.8-1.4-2.8 1.4.5-2.9L8.6 7.3l2.9-.5z"
+            stroke-linejoin="round"/></svg><span>Winning Hooks</span></button><button class="tab" data-view="guide" style="--tc:#2ED3A7"><svg class="vmark" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+      <path d="M4.5 6.5h3M4.5 13h3M4.5 19.5h3" stroke-linecap="round"/>
+      <path d="M11 6.5h10M11 13h10M11 19.5h6.5" stroke-linecap="round"/></svg><span>Instructions</span></button></nav>
+<section class="view active" id="overview"><div class="vhead"><div><div class="vt"><svg class="vmark" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+      <rect x="4" y="5" width="7.5" height="7" rx="2"/><rect x="14.5" y="5" width="7.5" height="7" rx="2"/>
+      <rect x="4" y="15" width="18" height="6" rx="2"/>
+      <path d="M6.5 19.5 10 17l3 1.5 3.5-3" stroke-linecap="round" stroke-linejoin="round"/></svg><h2>Performance Overview</h2></div><p><span data-l="en">Use the data to decide what to test next. Views alone do not define a winning hook.</span><span data-l="hi">Data ke aadhaar par tay kijiye ki aage kya test karna hai. Sirf views se ye tay nahi hota ki hook winning hai.</span></p></div><button class="btn" data-act="export"><span data-l="en">Export Data JSON</span><span data-l="hi">Data JSON Export Kijiye</span></button></div><div class="grid2" style="margin-top:0"><div class="panel"><h3>Core Decision Questions</h3><ol class="qlist"><li><span data-l="en">Which hooks are scoring highest?</span><span data-l="hi">Kaunse hooks sabse zyada score kar rahe hain?</span></li><li><span data-l="en">Which hooks actually perform?</span><span data-l="hi">Kaunse hooks asal me perform karte hain?</span></li><li><span data-l="en">Which hook types are strongest?</span><span data-l="hi">Kaunse hook types sabse strong hain?</span></li><li><span data-l="en">Which objective works best?</span><span data-l="hi">Kaunsa objective sabse achha kaam karta hai?</span></li></ol></div><div class="panel"><h3><span data-l="en">How to read your results</span><span data-l="hi">Apne results kaise padhe</span></h3><div class="legend"><div><span class="pill s">Strong</span><span><span data-l="en">Leads or sales meet your minimum, or CTR reaches the strong threshold.</span><span data-l="hi">Leads ya sales aapke minimum tak pahunchte hain, ya CTR strong threshold tak pahunchta hai.</span></span></div><div><span class="pill p">Promising</span><span><span data-l="en">CTR or engagement rate reaches the promising threshold.</span><span data-l="hi">CTR ya engagement rate promising threshold tak pahunchta hai.</span></span></div><div><span class="pill n">Needs Work</span><span><span data-l="en">The test has not reached either threshold.</span><span data-l="hi">Test in dono me se kisi bhi threshold tak nahi pahuncha.</span></span></div></div></div></div><div class="vhead"><div><div class="vt"><svg class="vmark" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+      <path d="M4 20.5V5M4 20.5h17" stroke-linecap="round"/>
+      <path d="M7 16.5l4-4 3.5 2.5L21 8" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="11" cy="12.5" r="1.4" fill="currentColor" stroke="none"/>
+      <circle cx="21" cy="8" r="1.4" fill="currentColor" stroke="none"/></svg><h2>Recent Tests</h2></div><p><span data-l="en">Latest logged performance tests.</span><span data-l="hi">Sabse naye logged performance tests.</span></p></div></div><div class="tablewrap"><table><thead><tr><th>Hook</th><th>Platform</th><th>Views</th><th>CTR</th><th>Leads</th><th>Sales</th><th>Result</th></tr></thead><tbody id="recentRows"></tbody></table></div></section>
+<section class="view" id="tracker"><div class="vhead"><div><div class="vt"><svg class="vmark" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+      <rect x="3.5" y="4.5" width="19" height="5" rx="1.8"/>
+      <rect x="3.5" y="11.5" width="19" height="5" rx="1.8"/>
+      <rect x="3.5" y="18.5" width="11" height="4" rx="1.8"/>
+      <circle cx="7" cy="7" r="1.1" fill="currentColor" stroke="none"/>
+      <circle cx="7" cy="14" r="1.1" fill="currentColor" stroke="none"/></svg><h2>Hook Tracker</h2></div><p><span data-l="en">Your master database of hooks and their context.</span><span data-l="hi">Aapke hooks aur unke context ka master database.</span></p></div></div><div class="panel"><h3><span data-l="en">Add a Hook</span><span data-l="hi">Ek Hook Add Kijiye</span></h3><div class="row"><div class="f"><label>Hook</label><textarea id="hookText" data-ph-en="Write your opening line..." data-ph-hi="Apni opening line likhiye..." style="min-height:168px"></textarea></div><div><div class="f"><label>Target Audience</label><input id="audience" data-ph-en="Who is this for?" data-ph-hi="Ye kiske liye hai?"></div><div class="f"><label>Angle</label><input id="angle" data-ph-en="What is the angle?" data-ph-hi="Angle kya hai?"></div><div class="f"><label>CTA</label><input id="cta" data-ph-en="e.g. Comment &#x27;GUIDE&#x27;" data-ph-hi="jaise Comment &#x27;GUIDE&#x27;"></div></div></div><div class="row3" style="margin-top:12px"><div class="f"><label>Platform</label><select id="platform"><option>Instagram Reels</option><option>Instagram Carousel</option><option>TikTok</option><option>YouTube Shorts</option><option>YouTube Long-form</option><option>LinkedIn</option><option>Facebook</option><option>Meta Ad</option><option>Email</option><option>Other</option></select></div><div class="f"><label>Content Type</label><select id="contentType"><option>Reel/Short Video</option><option>Carousel</option><option>Single Image</option><option>Text Post</option><option>Ad Creative</option><option>UGC</option><option>Talking Head</option><option>Tutorial</option><option>Story</option><option>Other</option></select></div><div class="f"><label>Hook Type</label><select id="hookType"><option>Curiosity</option><option>Problem/Pain</option><option>Desire/Outcome</option><option>Contrarian</option><option>Question</option><option>Mistake</option><option>Warning</option><option>How-To</option><option>Story</option><option>Authority</option><option>Specificity</option><option>Social Proof</option><option>Objection</option><option>Listicle</option><option>Pattern Interrupt</option><option>Offer/Sales</option><option>Other</option></select></div></div><div class="row3"><div class="f"><label>Objective</label><select id="objective"><option>Awareness</option><option>Engagement</option><option>Saves</option><option>Shares</option><option>Authority</option><option>Leads</option><option>Sales</option><option>Retargeting</option><option>Testing</option></select></div><div class="f"><label>Emotion</label><select id="emotion"><option>Curiosity</option><option>Fear</option><option>Desire</option><option>Relief</option><option>Surprise</option><option>Excitement</option><option>Frustration</option><option>Trust</option><option>Urgency</option><option>Belonging</option><option>Other</option></select></div><div class="f"><label>Status</label><select id="status"><option>Idea</option><option>Draft</option><option>Published</option><option>Testing</option><option>Winner</option><option>Retired</option></select></div></div><div class="actions"><button class="btn primary" data-act="addHook"><span data-l="en">Save Hook</span><span data-l="hi">Hook Save Kijiye</span></button></div></div><div class="tablewrap"><table><thead><tr><th>ID</th><th>Hook</th><th>Platform</th><th>Hook Type</th><th>Objective</th><th>Status</th><th>Score / 80</th><th>Priority</th></tr></thead><tbody id="hookRows"></tbody></table></div></section>
+<section class="view" id="scorecard"><div class="vhead"><div><div class="vt"><svg class="vmark" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+      <circle cx="13" cy="13" r="4.2"/>
+      <path d="M13 3.2v2.4M13 20.4v2.4M3.2 13h2.4M20.4 13h2.4
+               M6.1 6.1l1.7 1.7M18.2 18.2l1.7 1.7M19.9 6.1l-1.7 1.7M7.8 18.2l-1.7 1.7"
+            stroke-linecap="round"/></svg><h2>Hook Scorecard™</h2></div><p><span data-l="en">Score each hook before publishing. Rate each factor 1–10. Maximum score = 80.</span><span data-l="hi">Publish karne se pehle har hook ko score kijiye. Har factor ko 1–10 rate kijiye. Maximum score = 80.</span></p></div></div><div class="panel"><div class="scorewrap"><div><div class="f"><label><span data-l="en">Select Hook</span><span data-l="hi">Hook Chuniye</span></label><select id="scoreHook"></select></div><div class="howbar"><button class="btn sm ghost" id="howBtn" type="button"><span id="howLbl"><span data-l="en">How to rate</span><span data-l="hi">Rate kaise kare</span></span></button></div><div class="howto" id="howto"><div class="hh"><span data-l="en">How to rate a hook</span><span data-l="hi">Hook ko rate kaise kare</span></div><div class="sub"><span data-l="en">THE SCALE</span><span data-l="hi">SCALE</span></div><div class="bands"><div class="band"><b>1–3</b><span><span data-l="en">Missing or vague</span><span data-l="hi">Hai hi nahi ya dhundhla</span></span></div><div class="band"><b>4–6</b><span><span data-l="en">There, but general</span><span data-l="hi">Hai, par general</span></span></div><div class="band"><b>7–8</b><span><span data-l="en">Clear and specific</span><span data-l="hi">Saaf aur specific</span></span></div><div class="band"><b>9–10</b><span><span data-l="en">Exact, and memorable</span><span data-l="hi">Exact, aur yaad reh jaye</span></span></div></div><div class="sub"><span data-l="en">KEEPING SCORES HONEST</span><span data-l="hi">SCORES IMAANDAR RAKHNE KE LIYE</span></div><ul class="habits"><li><b><span data-l="en">Score the line, not the idea</span><span data-l="hi">Idea ko nahi, line ko score kijiye</span></b><span><span data-l="en">The idea can be strong while the opening is weak.</span><span data-l="hi">Idea achha ho sakta hai aur opening phir bhi kamzor.</span></span></li><li><b><span data-l="en">Don’t score in isolation</span><span data-l="hi">Akele score mat kijiye</span></b><span><span data-l="en">Write three hooks for the same post and score all three — comparison makes the rating honest.</span><span data-l="hi">Ek hi post ke teen hooks likhiye aur teeno ko score dijiye — tulna me rating imaandar aati hai.</span></span></li><li><b><span data-l="en">Decide in 30 seconds</span><span data-l="hi">30 second me faisla kijiye</span></b><span><span data-l="en">First instinct is the reliable one. Think longer and every hook starts to look like an 8.</span><span data-l="hi">Pehla instinct hi sahi hota hai. Zyada sochne par har hook 8 lagne lagta hai.</span></span></li><li><b><span data-l="en">If everything lands 8+, your scale has drifted</span><span data-l="hi">Agar sab 8+ aa rahe hain to scale khisak gaya hai</span></b><span><span data-l="en">Once a month, re-score three old hooks to recalibrate.</span><span data-l="hi">Mahine me ek baar teen purane hooks dobara score karke calibration check kijiye.</span></span></li><li><b><span data-l="en">Use the Improvement Note</span><span data-l="hi">Improvement Note zarur bhariye</span></b><span><span data-l="en">Write the factor you docked and why — “specificity low, no audience named.” That note gives the next rewrite its direction.</span><span data-l="hi">Jis factor par number kaata, wahi aur kyu likhiye — “specificity kam, audience ka naam nahi.” Wahi note agle rewrite ko direction deta hai.</span></span></li></ul></div><div class="scoregrid"><div class="scoreitem"><label>Relevance (1–10)<button class="q" type="button" data-help="0" aria-label="How to rate this factor">?</button></label><input type="number" min="1" max="10" id="factor0" value="5" data-factor="0"><div class="meter"><i id="meter0" style="width:50%"></i></div><div class="crit" id="crit0"><span data-l="en">Does this hook speak to your exact viewer’s problem right now? Test it: if the line could sit on any audience’s feed, keep it below 4.</span><span data-l="hi">Kya ye hook aapke exact viewer ki aaj ki problem se judta hai? Test: agar ye line kisi bhi audience par chipak sakti hai, to 4 se upar mat dijiye.</span></div></div><div class="scoreitem"><label>Clarity (1–10)<button class="q" type="button" data-help="1" aria-label="How to rate this factor">?</button></label><input type="number" min="1" max="10" id="factor1" value="5" data-factor="1"><div class="meter"><i id="meter1" style="width:50%"></i></div><div class="crit" id="crit1"><span data-l="en">Understood on one read? Read it aloud. If you stumble or go back, score it below 5.</span><span data-l="hi">Ek hi baar padhne me samajh aaya? Zor se padhiye. Agar atak gaye ya dobara padhna pada, to 5 se neeche dijiye.</span></div></div><div class="scoreitem"><label>Curiosity (1–10)<button class="q" type="button" data-help="2" aria-label="How to rate this factor">?</button></label><input type="number" min="1" max="10" id="factor2" value="5" data-factor="2"><div class="meter"><i id="meter2" style="width:50%"></i></div><div class="crit" id="crit2"><span data-l="en">Does it give a reason to keep watching? If the hook already tells the whole story, 3–4. If it raises a question the content never answers, also low — there is no payoff.</span><span data-l="hi">Aage dekhne ki wajah banti hai? Agar hook khud hi poori baat bata deta hai to 3–4. Agar aisa sawaal khada karta hai jiska jawab content me hai hi nahi, to wo bhi kam — payoff nahi hai.</span></div></div><div class="scoreitem"><label>Specificity (1–10)<button class="q" type="button" data-help="3" aria-label="How to rate this factor">?</button></label><input type="number" min="1" max="10" id="factor3" value="5" data-factor="3"><div class="meter"><i id="meter3" style="width:50%"></i></div><div class="crit" id="crit3"><span data-l="en">Is there something concrete — who, when, where, how many, which situation? “Better content” is a 2. “The reel people drop at second three” is an 8.</span><span data-l="hi">Koi thos cheez hai — kaun, kab, kahan, kitna, kaunsi situation? “Behtar content” matlab 2. “Jo reel teesre second me chhoot jati hai” matlab 8.</span></div></div><div class="scoreitem"><label>Emotion (1–10)<button class="q" type="button" data-help="4" aria-label="How to rate this factor">?</button></label><input type="number" min="1" max="10" id="factor4" value="5" data-factor="4"><div class="meter"><i id="meter4" style="width:50%"></i></div><div class="crit" id="crit4"><span data-l="en">Does one recognisable feeling come through — frustration, relief, curiosity? Manufactured drama or fear scores lower, not higher.</span><span data-l="hi">Ek pehchana hua feeling aata hai — frustration, raahat, curiosity? Zabardasti ka drama ya dar score kam karta hai, zyada nahi.</span></div></div><div class="scoreitem"><label>Uniqueness (1–10)<button class="q" type="button" data-help="5" aria-label="How to rate this factor">?</button></label><input type="number" min="1" max="10" id="factor5" value="5" data-factor="5"><div class="meter"><i id="meter5" style="width:50%"></i></div><div class="crit" id="crit5"><span data-l="en">Could this line sit in ten other creators’ feeds? If yes, 3–4. If it came out of your own work, 8 or above.</span><span data-l="hi">Ye line 10 aur creators ki feed me bhi mil sakti hai? Agar haan to 3–4. Agar aapke apne kaam se nikli hai to 8 ya usse upar.</span></div></div><div class="scoreitem"><label>Credibility (1–10)<button class="q" type="button" data-help="6" aria-label="How to rate this factor">?</button></label><input type="number" min="1" max="10" id="factor6" value="5" data-factor="6"><div class="meter"><i id="meter6" style="width:50%"></i></div><div class="crit" id="crit6"><span data-l="en">Can you deliver what the line promises? Any number, result or claim you cannot verify keeps it below 3, however good it sounds.</span><span data-l="hi">Jo wada ye line karti hai, wo aap sach me de sakte hain? Koi bhi number, result ya claim jise aap verify nahi kar sakte, use 3 se neeche rakhta hai — chahe line kitni hi achhi lage.</span></div></div><div class="scoreitem"><label>Promise (1–10)<button class="q" type="button" data-help="7" aria-label="How to rate this factor">?</button></label><input type="number" min="1" max="10" id="factor7" value="5" data-factor="7"><div class="meter"><i id="meter7" style="width:50%"></i></div><div class="crit" id="crit7"><span data-l="en">Is it clear what the viewer gets, and does the content give exactly that? A mismatch between hook and content keeps it below 4.</span><span data-l="hi">Saaf hai ki viewer ko kya milega, aur kya content bilkul wahi deta hai? Hook aur content me mismatch ho to 4 se neeche rakhiye.</span></div></div></div><div class="note"><span data-l="en">Rate the hook honestly. The score is a pre-publishing quality check—not a guarantee of results.</span><span data-l="hi">Hook ko imaandari se rate kijiye. Ye score publish karne se pehle ka quality check hai—results ki guarantee nahi.</span></div><div class="f" style="margin-top:14px"><label>Improvement Note</label><textarea id="improveNote" data-ph-en="What should be improved?" data-ph-hi="Kya behtar karna chahiye?"></textarea></div><div class="actions"><button class="btn primary" data-act="saveScore"><span data-l="en">Save Scorecard</span><span data-l="hi">Scorecard Save Kijiye</span></button></div></div><div class="scorebox"><label class="lbl">Score Result</label>
+<svg class="ring" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="gring" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#FF7A2F"/><stop offset="1" stop-color="#8B5CF6"/>
+    </linearGradient>
+  </defs>
+  <circle cx="60" cy="60" r="50" stroke="#ffffff16" stroke-width="11"/>
+  <circle id="ringArc" cx="60" cy="60" r="50" stroke="url(#gring)" stroke-width="11"
+          stroke-linecap="round" transform="rotate(-90 60 60)"
+          stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
+</svg>
+<div class="ringnum" id="scoreTotal">—<small>/ 80</small></div><div class="decision mid" id="scoreDecision">—</div><p class="hint" id="scoreHint"><span data-l="en">Choose a hook and rate all eight factors.</span><span data-l="hi">Ek hook chuniye aur aathon factors ko rate kijiye.</span></p></div></div></div></section>
+<section class="view" id="testing"><div class="vhead"><div><div class="vt"><svg class="vmark" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+      <path d="M4 20.5V5M4 20.5h17" stroke-linecap="round"/>
+      <path d="M7 16.5l4-4 3.5 2.5L21 8" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="11" cy="12.5" r="1.4" fill="currentColor" stroke="none"/>
+      <circle cx="21" cy="8" r="1.4" fill="currentColor" stroke="none"/></svg><h2>Testing Log</h2></div><p><span data-l="en">Log actual performance after publishing. Leave unavailable metrics BLANK (not 0).</span><span data-l="hi">Publish karne ke baad actual performance log kijiye. Jo metrics available nahi hain unhe BLANK chhodiye (0 nahi).</span></p></div></div><div class="panel"><h3><span data-l="en">Log a Test</span><span data-l="hi">Ek Test Log Kijiye</span></h3><div class="row3"><div class="f"><label>Hook</label><select id="testHook"></select></div><div class="f"><label>Date</label><input id="testDate" type="date"></div><div class="f"><label>Impressions / Views</label><input id="impressions" type="number" min="0" data-ph-en="e.g. 12000" data-ph-hi="jaise 12000"></div></div><div class="row3"><div class="f"><label>3s Views</label><input id="threeViews" type="number" min="0"></div><div class="f"><label>Video Length (sec)</label><input id="videoLength" type="number" min="0"></div><div class="f"><label>Avg Watch Time (sec)</label><input id="watchTime" type="number" min="0"></div></div><div class="row3"><div class="f"><label>Likes</label><input id="likes" type="number" min="0"></div><div class="f"><label>Comments</label><input id="comments" type="number" min="0"></div><div class="f"><label>Shares</label><input id="shares" type="number" min="0"></div></div><div class="row3"><div class="f"><label>Saves</label><input id="saves" type="number" min="0"></div><div class="f"><label>Clicks</label><input id="clicks" type="number" min="0"></div><div class="f"><label>Leads</label><input id="leadCount" type="number" min="0"></div></div><div class="row"><div class="f"><label>Sales</label><input id="saleCount" type="number" min="0"></div><div class="f"><label>Revenue (₹)</label><input id="revenue" type="number" min="0" step=".01"></div></div><div class="actions"><button class="btn primary" data-act="addTest"><span data-l="en">Save Test</span><span data-l="hi">Test Save Kijiye</span></button></div></div><div class="tablewrap"><table><thead><tr><th>Test ID</th><th>Hook</th><th>Views</th><th>Retention</th><th>CTR</th><th>3s Hook Rate</th><th>Engagement</th><th>Lead Conv.</th><th>Leads</th><th>Sales</th><th>Result</th></tr></thead><tbody id="testRows"></tbody></table></div></section>
+<section class="view" id="winners"><div class="vhead"><div><div class="vt"><svg class="vmark" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+      <path d="M8 21v-6M13 21V8M18 21v-9" stroke-linecap="round"/>
+      <path d="M13 4.2l1.5 2.6 2.9.5-2.1 2.1.5 2.9-2.8-1.4-2.8 1.4.5-2.9L8.6 7.3l2.9-.5z"
+            stroke-linejoin="round"/></svg><h2>Winning Hooks Library</h2></div><p><span data-l="en">Save your strongest performers and document the pattern behind the win.</span><span data-l="hi">Apne sabse strong performers save kijiye aur jis pattern ki wajah se wo jeete, use likh lijiye.</span></p></div></div><div class="panel"><div class="row"><div><div class="f"><label><span data-l="en">Select a Hook</span><span data-l="hi">Ek Hook Chuniye</span></label><select id="winnerHook"></select></div><div class="f"><label>Performance Signal</label><input id="signal" data-ph-en="e.g. Highest CTR / generated 8 leads" data-ph-hi="jaise Highest CTR / 8 leads aaye"></div></div><div><div class="f"><label><span data-l="en">Why It Worked</span><span data-l="hi">Ye Kyu Chala</span></label><textarea id="whyWorked" data-ph-en="What audience insight or message made it work?" data-ph-hi="Audience ki kaunsi insight ya message ne ise chalaya?"></textarea></div><div class="f"><label><span data-l="en">Pattern to Repeat</span><span data-l="hi">Dohraane Layak Pattern</span></label><input id="pattern" data-ph-en="e.g. Specific pain + unexpected contrast" data-ph-hi="jaise Specific pain + unexpected contrast"></div></div></div><div class="row3"><div class="f"><label>Variation 1</label><input id="var1"></div><div class="f"><label>Variation 2</label><input id="var2"></div><div class="f"><label>Variation 3</label><input id="var3"></div></div><div class="actions"><button class="btn primary" data-act="saveWinner"><span data-l="en">Save to Winning Hooks</span><span data-l="hi">Winning Hooks Me Save Kijiye</span></button></div></div><div class="tablewrap"><table><thead><tr><th>Hook</th><th>Platform</th><th>Hook Type</th><th>Performance Signal</th><th><span data-l="en">Why It Worked</span><span data-l="hi">Ye Kyu Chala</span></th><th><span data-l="en">Pattern to Repeat</span><span data-l="hi">Dohraane Layak Pattern</span></th><th>Variations</th></tr></thead><tbody id="winnerRows"></tbody></table></div></section>
+<section class="view" id="guide"><div class="vhead"><div><div class="vt"><svg class="vmark" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+      <path d="M4.5 6.5h3M4.5 13h3M4.5 19.5h3" stroke-linecap="round"/>
+      <path d="M11 6.5h10M11 13h10M11 19.5h6.5" stroke-linecap="round"/></svg><h2><span data-l="en">How to Use the Hook Performance Dashboard™</span><span data-l="hi">Hook Performance Dashboard™ Kaise Use Kare</span></h2></div><p><span data-l="en">A practical workflow for creating, scoring, testing, learning from, and improving hooks.</span><span data-l="hi">Hooks banane, score karne, test karne, unse seekhne aur behtar karne ka ek practical workflow.</span></p></div></div><div class="panel"><ol class="steps"><li><b><span data-l="en">1. Add your hooks</span><span data-l="hi">1. Apne hooks add kijiye</span></b><span><span data-l="en">Go to Hook Tracker. Record the hook, platform, content type, hook type, audience, angle, objective, and status.</span><span data-l="hi">Hook Tracker par jaiye. Hook, platform, content type, hook type, audience, angle, objective aur status record kijiye.</span></span></li><li><b><span data-l="en">2. Score before publishing</span><span data-l="hi">2. Publish karne se pehle score kijiye</span></b><span><span data-l="en">Use Hook Scorecard. Rate Relevance, Clarity, Curiosity, Specificity, Emotion, Uniqueness, Credibility, and Promise from 1–10. The Decision column tells you whether to publish, refine, or rewrite.</span><span data-l="hi">Hook Scorecard use kijiye. Relevance, Clarity, Curiosity, Specificity, Emotion, Uniqueness, Credibility aur Promise ko 1–10 rate kijiye. Decision column batata hai ki publish karna hai, refine karna hai, ya dobara likhna hai.</span></span></li><li><b><span data-l="en">3. Publish and log results</span><span data-l="hi">3. Publish kijiye aur results log kijiye</span></b><span><span data-l="en">Use Testing Log after publishing. Pick the Hook ID, then enter the actual performance numbers available for that platform.</span><span data-l="hi">Publish karne ke baad Testing Log use kijiye. Hook ID chuniye, phir us platform par jo actual performance numbers available hain wo daaliye.</span></span></li><li><b><span data-l="en">4. Compare fairly</span><span data-l="hi">4. Theek se compare kijiye</span></b><span><span data-l="en">Compare hooks using normalized metrics such as engagement rate, CTR, retention, hook rate, leads, and sales. Do not judge only by views.</span><span data-l="hi">Hooks ko normalized metrics se compare kijiye jaise engagement rate, CTR, retention, hook rate, leads aur sales. Sirf views se judge mat kijiye.</span></span></li><li><b><span data-l="en">5. Identify winners</span><span data-l="hi">5. Winners pehchaniye</span></b><span><span data-l="en">Mark strong performers in Hook Tracker (Winner? = Yes) and add them to Winning Hooks. Record the pattern that made them work.</span><span data-l="hi">Hook Tracker me strong performers ko mark kijiye (Winner? = Yes) aur unhe Winning Hooks me add kijiye. Jis pattern ne unhe chalaya use record kijiye.</span></span></li><li><b><span data-l="en">6. Improve your system</span><span data-l="hi">6. Apna system behtar kijiye</span></b><span><span data-l="en">Use the Dashboard to see which hook types, objectives, platforms, and emotions are performing best, then test new variations of the winning patterns.</span><span data-l="hi">Dashboard se dekhiye ki kaunse hook types, objectives, platforms aur emotions sabse achha perform kar rahe hain, phir winning patterns ke naye variations test kijiye.</span></span></li></ol></div><div class="grid2"><div class="panel"><h3><span data-l="en">Important</span><span data-l="hi">Zaroori</span></h3><p><span data-l="en">Not every platform exposes the same metrics. Leave unavailable metrics BLANK rather than entering zero. This prevents false conclusions.</span><span data-l="hi">Har platform ek jaise metrics nahi dikhata. Jo metrics available nahi hain unme zero daalne ke bajaye unhe BLANK chhodiye. Isse galat conclusions nahi bante.</span></p><h3>Cell colour guide</h3><p><b>White cells</b> — <span data-l="en">You type or choose from a dropdown.</span><span data-l="hi">Aap type karte hain ya dropdown se chunte hain.</span></p><p><b>Grey cells</b> — <span data-l="en">Formulas — do not type over them.</span><span data-l="hi">Formulas — inke upar type mat kijiye.</span></p><p><b>Yellow cells (Lists sheet)</b> — <span data-l="en">Editable settings: score and result thresholds.</span><span data-l="hi">Editable settings: score aur result thresholds.</span></p></div><div class="panel"><h3><span data-l="en">How metrics are calculated</span><span data-l="hi">Metrics kaise calculate hote hain</span></h3><dl class="defs"><div class="d"><dt>Score / 80</dt><dd><span data-l="en">Sum of the 8 Scorecard factors (each 1–10). Grade and Decision cut-offs are editable on the Lists sheet.</span><span data-l="hi">8 Scorecard factors ka jod (har ek 1–10). Grade aur Decision ke cut-offs Lists sheet par editable hain.</span></dd></div><div class="d"><dt>Retention %</dt><dd><span data-l="en">Avg Watch Time ÷ Video Length (both in seconds).</span><span data-l="hi">Avg Watch Time ÷ Video Length (dono seconds me).</span></dd></div><div class="d"><dt>CTR %</dt><dd>Clicks ÷ Impressions/Views.</dd></div><div class="d"><dt>3s Hook Rate %</dt><dd><span data-l="en">3s Views ÷ Impressions/Views. A direct read on how well the hook holds the first seconds.</span><span data-l="hi">3s Views ÷ Impressions/Views. Ye seedha batata hai ki hook pehle kuch seconds kitni achhi tarah rokta hai.</span></dd></div><div class="d"><dt>Engagement Rate %</dt><dd>(Likes + Comments + Shares + Saves) ÷ Impressions/Views.</dd></div><div class="d"><dt>Lead Conv %</dt><dd>Leads ÷ Clicks.</dd></div></dl></div></div><div class="panel"><h3><span data-l="en">Default thresholds &amp; settings</span><span data-l="hi">Default thresholds aur settings</span></h3><p><span data-l="en">These are starting points chosen for this tool, not industry benchmarks. Edit them to match your own account history.</span><span data-l="hi">Ye is tool ke liye chune gaye starting points hain, industry benchmarks nahi. Inhe apne account ki history ke hisaab se edit kijiye.</span></p><div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Setting</th><th>Default</th><th><span data-l="en">What it controls</span><span data-l="hi">Ye kya control karta hai</span></th></tr></thead><tbody><tr><td><span data-l="en">Grade A+ minimum (of 80)</span><span data-l="hi">Grade A+ minimum (80 me se)</span></td><td>72</td><td>Hook Scorecard → Grade</td></tr><tr><td>Grade A minimum</td><td>64</td><td>Hook Scorecard → Grade</td></tr><tr><td>Grade B minimum</td><td>56</td><td>Hook Scorecard → Grade</td></tr><tr><td>Grade C minimum</td><td>48</td><td><span data-l="en">Below this = D</span><span data-l="hi">Isse neeche = D</span></td></tr><tr><td>Publish / Test minimum</td><td>68</td><td>Scorecard decision: PUBLISH / TEST</td></tr><tr><td>Refine minimum</td><td>56</td><td><span data-l="en">Between this and Publish = REFINE; below = REWRITE</span><span data-l="hi">Iske aur Publish ke beech = REFINE; neeche = REWRITE</span></td></tr><tr><td>High priority minimum</td><td>68</td><td>Hook Tracker → Priority</td></tr><tr><td>Medium priority minimum</td><td>56</td><td><span data-l="en">Below this = Improve</span><span data-l="hi">Isse neeche = Improve</span></td></tr><tr><td>Strong CTR threshold</td><td>2%</td><td><span data-l="en">Testing Log → Result = Strong (also Strong if any lead or sale)</span><span data-l="hi">Testing Log → Result = Strong (koi lead ya sale ho to bhi Strong)</span></td></tr><tr><td>Promising CTR threshold</td><td>1%</td><td>Testing Log → Result = Promising</td></tr><tr><td>Promising engagement rate</td><td>3%</td><td><span data-l="en">Assumed default (not a benchmark). Edit to match your own account history</span><span data-l="hi">Maana gaya default (benchmark nahi). Apne account ki history ke hisaab se edit kijiye</span></td></tr><tr><td><span data-l="en">Minimum leads for Strong</span><span data-l="hi">Strong ke liye minimum leads</span></td><td>1</td><td><span data-l="en">A test is Strong if it reaches this many leads (raise it to be stricter)</span><span data-l="hi">Test Strong hai agar itne leads aa jayein (strict karna ho to badha dijiye)</span></td></tr><tr><td><span data-l="en">Minimum sales for Strong</span><span data-l="hi">Strong ke liye minimum sales</span></td><td>1</td><td><span data-l="en">A test is Strong if it reaches this many sales</span><span data-l="hi">Test Strong hai agar itni sales aa jayein</span></td></tr></tbody></table></div></div><div class="panel"><h3><span data-l="en">Using this in Google Sheets</span><span data-l="hi">Ise Google Sheets me use karna</span></h3><ol class="olist"><li><span data-l="en">Go to sheets.google.com → File → Import → Upload, choose this .xlsx file, and select “Create new spreadsheet”.</span><span data-l="hi">sheets.google.com par jaiye → File → Import → Upload, ye .xlsx file chuniye, aur “Create new spreadsheet” select kijiye.</span></li><li><span data-l="en">Open the Dashboard to confirm numbers appear (they recalculate in Google Sheets).</span><span data-l="hi">Dashboard kholkar confirm kijiye ki numbers aa rahe hain (Google Sheets me ye dobara calculate hote hain).</span></li><li><span data-l="en">Demo rows (H-0001, T-0001) are examples. Replace or clear them before you start tracking real data.</span><span data-l="hi">Demo rows (H-0001, T-0001) examples hain. Real data track karne se pehle unhe replace ya clear kar dijiye.</span></li><li><span data-l="en">Hook IDs (H-0001…H-0200) and Test IDs (T-0001…T-0200) are pre-filled. Use the next free ID for each new hook or test.</span><span data-l="hi">Hook IDs (H-0001…H-0200) aur Test IDs (T-0001…T-0200) pehle se bhare hain. Har naye hook ya test ke liye agli free ID use kijiye.</span></li></ol></div><div class="note"><b>Result logic:</b><span data-l="en"> Strong = leads or sales at/above the minimums on the Lists sheet (default 1 each), or CTR at/above the Strong CTR setting. Promising = CTR or engagement rate at/above the Promising settings. Otherwise Needs Work. Thresholds are starting points you can change.</span><span data-l="hi"> Strong = leads ya sales Lists sheet ke minimums par ya usse upar (default 1-1), ya CTR Strong CTR setting par ya usse upar. Promising = CTR ya engagement rate Promising settings par ya usse upar. Warna Needs Work. Thresholds starting points hain jinhe aap badal sakte hain.</span></div></section>
+<div class="colophon">
+  <b>HOOK MASTERY · DIGITAL VAULT · HOOK PERFORMANCE DASHBOARD™</b>
+  <span><span data-l="en">Your entries are saved in this browser on this device. Export your data regularly to keep a backup.</span><span data-l="hi">Aapki entries isi browser me, isi device par save hoti hain. Backup rakhne ke liye apna data regularly export kijiye.</span></span>
+</div>
+</main>
+
+<div class="toast" id="toast"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="toastT"></span></div>
+
+<script>
+/* ============================================================
+   Hook Performance Dashboard — premium edition
+   Every calculation below is the one from the original tool:
+   same storage key, same fields, same formulas, same thresholds.
+   ============================================================ */
+(function () {
+  "use strict";
+
+  var UI = {"alerts": {"need_hook": ["Please enter a hook first.", "Pehle ek hook likhiye."], "choose_hook": ["Choose a hook.", "Ek hook chuniye."], "choose_hook_first": ["Choose a hook first.", "Pehle ek hook chuniye."], "score_saved": ["Scorecard saved.", "Scorecard save ho gaya."], "test_saved": ["Test saved.", "Test save ho gaya."], "winner_saved": ["Added to Winning Hooks Library.", "Winning Hooks Library me add ho gaya."]}, "choose": ["Choose a hook…", "Ek hook chuniye…"], "empty": {"recent": ["No tests yet. Add a hook and log its results.", "Abhi koi test nahi. Ek hook add kijiye aur uske results log kijiye."], "hooks": ["No hooks added yet.", "Abhi tak koi hook add nahi kiya gaya."], "tests": ["No tests logged yet.", "Abhi tak koi test log nahi kiya gaya."], "winners": ["No winning hooks saved yet.", "Abhi tak koi winning hook save nahi kiya gaya."]}, "cols": {"recent": 7, "hooks": 8, "tests": 11, "winners": 7}, "hint": ["Choose a hook and rate all eight factors.", "Ek hook chuniye aur aathon factors ko rate kijiye."], "how_open": ["How to rate", "Rate kaise kare"], "how_close": ["Hide guide", "Guide chhupaiye"], "decisions": ["PUBLISH / TEST", "REFINE", "REWRITE"], "priorities": ["High", "Medium", "Improve"], "results": ["Strong", "Promising", "Needs Work"], "factors": ["Relevance", "Clarity", "Curiosity", "Specificity", "Emotion", "Uniqueness", "Credibility", "Promise"]};
+  var STORE = "dv_hook_dashboard";     // unchanged — earlier entries still load
+  var LANG = "dv_hook_dashboard_lang";
+  var lang = "en";
+
+  var $ = function (id) { return document.getElementById(id); };
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var get = function (id) { return ($(id).value || "").trim(); };
+
+  var data = JSON.parse(localStorage.getItem(STORE) || '{"hooks":[],"tests":[],"winners":[]}');
+  if (!data.hooks) data.hooks = [];
+  if (!data.tests) data.tests = [];
+  if (!data.winners) data.winners = [];
+
+  var factors = UI.factors;
+  var defaults = { strongCTR: .02, promisingCTR: .01, promisingEng: .03, minLeads: 1, minSales: 1 };
+
+  function t(pair) { return pair[lang === "hi" ? 1 : 0]; }
+  function persist() { localStorage.setItem(STORE, JSON.stringify(data)); render(); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function id(prefix, n) { return prefix + "-" + String(n).padStart(4, "0"); }
+  function fmt(n) { return n == null || n === "" ? "—" : (+n).toLocaleString(); }
+  function pct(n) { return n == null ? "—" : (n * 100).toFixed(2) + "%"; }
+  function num(i) { var v = get(i); return v === "" ? null : Math.max(0, +v); }
+
+  var RCLASS = { "Strong": "s", "Promising": "p", "Needs Work": "n" };
+  function resultTag(r) {
+    return '<span class="tag ' + (RCLASS[r] || "") + '">' + esc(r) + "</span>";
+  }
+  function emptyRow(key) {
+    return '<tr><td colspan="' + UI.cols[key] + '" class="empty">' +
+           esc(t(UI.empty[key])) + "</td></tr>";
+  }
+
+  /* ---------------- views ---------------- */
+  function show(view) {
+    $$(".view").forEach(function (v) { v.classList.toggle("active", v.id === view); });
+    $$(".tab").forEach(function (b) { b.classList.toggle("active", b.dataset.view === view); });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  $$(".tab").forEach(function (b) {
+    b.addEventListener("click", function () { show(b.dataset.view); });
+  });
+  $$("[data-go]").forEach(function (b) {
+    b.addEventListener("click", function () { show(b.dataset.go); });
+  });
+
+  /* ---------------- toast ---------------- */
+  var toast = $("toast"), toastT = $("toastT"), tmr;
+  function say(msg, warn) {
+    toastT.textContent = msg;
+    toast.classList.toggle("warn", !!warn);
+    toast.classList.add("show");
+    clearTimeout(tmr);
+    tmr = setTimeout(function () { toast.classList.remove("show"); }, 2400);
+  }
+
+  /* ---------------- hooks ---------------- */
+  function addHook() {
+    var hook = get("hookText");
+    if (!hook) return say(t(UI.alerts.need_hook), true);
+    data.hooks.push({
+      id: id("H", data.hooks.length + 1),
+      hook: hook,
+      platform: get("platform"),
+      contentType: get("contentType"),
+      hookType: get("hookType"),
+      objective: get("objective"),
+      emotion: get("emotion"),
+      audience: get("audience"),
+      angle: get("angle"),
+      cta: get("cta"),
+      status: get("status"),
+      scores: null, score: 0, improve: ""
+    });
+    $("hookText").value = "";
+    persist();
+  }
+
+  function hookOptions(sel) {
+    var el = $(sel), old = el.value;
+    el.innerHTML = '<option value="">' + esc(t(UI.choose)) + "</option>" +
+      data.hooks.map(function (h) {
+        return '<option value="' + h.id + '">' + h.id + " — " +
+               esc(h.hook.slice(0, 70)) + "</option>";
+      }).join("");
+    if (data.hooks.some(function (h) { return h.id === old; })) el.value = old;
+  }
+
+  /* ---------------- scorecard ---------------- */
+  function updateScore() {
+    var vals = factors.map(function (_, i) {
+      return Math.max(1, Math.min(10, +$("factor" + i).value || 1));
+    });
+    var total = vals.reduce(function (a, b) { return a + b; }, 0);
+    vals.forEach(function (v, i) { $("meter" + i).style.width = (v * 10) + "%"; });
+    $("scoreTotal").innerHTML = total + "<small>/ 80</small>";
+    var arc = $("ringArc"), C = 2 * Math.PI * 50;
+    arc.style.strokeDashoffset = C * (1 - total / 80);
+    var d = $("scoreDecision"), k = total >= 68 ? 0 : total >= 56 ? 1 : 2;
+    d.textContent = UI.decisions[k];
+    d.className = "decision " + ["go", "mid", "low"][k];
+  }
+
+  function saveScore() {
+    var h = data.hooks.filter(function (x) { return x.id === get("scoreHook"); })[0];
+    if (!h) return say(t(UI.alerts.choose_hook), true);
+    var scores = factors.map(function (_, i) {
+      return Math.max(1, Math.min(10, +$("factor" + i).value || 1));
+    });
+    h.scores = scores;
+    h.score = scores.reduce(function (a, b) { return a + b; }, 0);
+    h.improve = get("improveNote");
+    persist();
+    say(t(UI.alerts.score_saved));
+  }
+
+  /* ---------------- tests ---------------- */
+  function addTest() {
+    var h = data.hooks.filter(function (x) { return x.id === get("testHook"); })[0];
+    if (!h) return say(t(UI.alerts.choose_hook_first), true);
+
+    var views = num("impressions"), clicks = num("clicks"),
+        leads = num("leadCount"), sales = num("saleCount");
+    var engVals = ["likes", "comments", "shares", "saves"].map(num);
+    var eng = engVals.every(function (v) { return v === null; })
+      ? null
+      : engVals.reduce(function (a, b) { return a + (b || 0); }, 0);
+
+    var ctr = views && clicks !== null ? clicks / views : null,
+        engagement = views && eng !== null ? eng / views : null,
+        retention = num("videoLength") && num("watchTime") !== null
+          ? num("watchTime") / num("videoLength") : null,
+        hookRate = views && num("threeViews") !== null
+          ? num("threeViews") / views : null,
+        leadConv = clicks && leads !== null ? leads / clicks : null;
+
+    var result =
+      ((leads || 0) >= defaults.minLeads || (sales || 0) >= defaults.minSales ||
+       (ctr !== null && ctr >= defaults.strongCTR)) ? "Strong"
+      : ((ctr !== null && ctr >= defaults.promisingCTR) ||
+         (engagement !== null && engagement >= defaults.promisingEng)) ? "Promising"
+      : "Needs Work";
+
+    data.tests.push({
+      id: id("T", data.tests.length + 1), hookId: h.id, date: get("testDate"),
+      platform: h.platform, views: views, clicks: clicks, leads: leads, sales: sales,
+      revenue: num("revenue"), ctr: ctr, engagement: engagement,
+      retention: retention, hookRate: hookRate, leadConv: leadConv, result: result
+    });
+    h.status = "Testing";
+    persist();
+    say(t(UI.alerts.test_saved));
+  }
+
+  /* ---------------- winners ---------------- */
+  function saveWinner() {
+    var h = data.hooks.filter(function (x) { return x.id === get("winnerHook"); })[0];
+    if (!h) return say(t(UI.alerts.choose_hook), true);
+    data.winners.push({
+      hookId: h.id, signal: get("signal"), why: get("whyWorked"),
+      pattern: get("pattern"), v1: get("var1"), v2: get("var2"), v3: get("var3")
+    });
+    h.status = "Winner";
+    persist();
+    say(t(UI.alerts.winner_saved));
+  }
+
+  var FILENAME = "digital-vault-hook-dashboard-backup.json";
+  var saver = null;   // set when the page runs somewhere that mediates saves
+  if (window.claude && typeof claude.use === "function") {
+    try {
+      claude.use("downloads").then(function (d) { saver = d; },
+                                   function () { saver = null; });
+    } catch (e) { saver = null; }
+  }
+
+  function linkSave(json) {
+    var blob = new Blob([json], { type: "application/json" }),
+        a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = FILENAME;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  function exportData() {
+    var json = JSON.stringify(data, null, 2);
+    if (!saver) return linkSave(json);
+    saver.save({ filename: FILENAME, data: json })["catch"](function (err) {
+      if (err && err.code === "declined") return;
+      linkSave(json);
+    });
+  }
+
+  /* ---------------- render ---------------- */
+  function render() {
+    var hooks = data.hooks, tests = data.tests;
+    var scored = hooks.filter(function (h) { return h.score; });
+
+    $("totalHooks").textContent = hooks.length;
+    $("avgScore").textContent = scored.length
+      ? (hooks.reduce(function (a, h) { return a + (h.score || 0); }, 0) / scored.length).toFixed(1)
+      : "—";
+    $("published").textContent = hooks.filter(function (h) {
+      return ["Published", "Testing"].indexOf(h.status) > -1; }).length;
+    $("winning").textContent = tests.filter(function (t) { return t.result === "Strong"; }).length;
+    $("tests").textContent = tests.length;
+    $("views").textContent = tests.reduce(function (a, t) { return a + (+t.views || 0); }, 0).toLocaleString();
+    $("leads").textContent = tests.reduce(function (a, t) { return a + (+t.leads || 0); }, 0);
+    $("sales").textContent = tests.reduce(function (a, t) { return a + (+t.sales || 0); }, 0);
+
+    $("hookRows").innerHTML = hooks.length ? hooks.map(function (h) {
+      var p = h.score >= 68 ? UI.priorities[0] : h.score >= 56 ? UI.priorities[1] : UI.priorities[2];
+      return "<tr><td>" + h.id + "</td><td>" + esc(h.hook) + "</td><td>" + esc(h.platform) +
+        "</td><td>" + esc(h.hookType) + "</td><td>" + esc(h.objective) + "</td><td>" +
+        esc(h.status) + "</td><td>" + (h.score || "—") + "</td><td>" + p + "</td></tr>";
+    }).join("") : emptyRow("hooks");
+
+    function hookText(t) {
+      var h = hooks.filter(function (x) { return x.id === t.hookId; })[0];
+      return esc((h && h.hook) || t.hookId);
+    }
+
+    $("testRows").innerHTML = tests.length ? tests.map(function (t) {
+      return "<tr><td>" + t.id + "</td><td>" + hookText(t) + "</td><td>" + fmt(t.views) +
+        "</td><td>" + pct(t.retention) + "</td><td>" + pct(t.ctr) + "</td><td>" +
+        pct(t.hookRate) + "</td><td>" + pct(t.engagement) + "</td><td>" + pct(t.leadConv) +
+        "</td><td>" + (t.leads == null ? "—" : t.leads) + "</td><td>" +
+        (t.sales == null ? "—" : t.sales) + "</td><td>" + resultTag(t.result) + "</td></tr>";
+    }).join("") : emptyRow("tests");
+
+    $("recentRows").innerHTML = tests.slice(-6).reverse().map(function (t) {
+      return "<tr><td>" + hookText(t) + "</td><td>" + esc(t.platform) + "</td><td>" +
+        fmt(t.views) + "</td><td>" + pct(t.ctr) + "</td><td>" +
+        (t.leads == null ? "—" : t.leads) + "</td><td>" +
+        (t.sales == null ? "—" : t.sales) + "</td><td>" + resultTag(t.result) + "</td></tr>";
+    }).join("") || emptyRow("recent");
+
+    $("winnerRows").innerHTML = data.winners.map(function (w) {
+      var h = hooks.filter(function (x) { return x.id === w.hookId; })[0] || {};
+      return "<tr><td>" + esc(h.hook || w.hookId) + "</td><td>" + esc(h.platform || "") +
+        "</td><td>" + esc(h.hookType || "") + "</td><td>" + esc(w.signal) + "</td><td>" +
+        esc(w.why) + "</td><td>" + esc(w.pattern) + "</td><td>" +
+        [w.v1, w.v2, w.v3].filter(Boolean).map(esc).join("<br>") + "</td></tr>";
+    }).join("") || emptyRow("winners");
+
+    ["scoreHook", "testHook", "winnerHook"].forEach(hookOptions);
+  }
+
+  /* ---------------- scoring guide ---------------- */
+  var howto = $("howto"), howBtn = $("howBtn"), howLbl = $("howLbl");
+  if (howBtn) {
+    howBtn.addEventListener("click", function () {
+      var open = howto.classList.toggle("show");
+      howLbl.textContent = open ? t(UI.how_close) : t(UI.how_open);
+    });
+  }
+  $$("[data-help]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var box = $("crit" + b.dataset.help);
+      b.classList.toggle("on", box.classList.toggle("show"));
+    });
+  });
+
+  /* ---------------- language ---------------- */
+  function applyLang() {
+    document.body.dataset.lang = lang;
+    document.documentElement.lang = lang === "hi" ? "hi" : "en";
+    $("langBtn").firstChild.textContent = lang === "en" ? "EN" : "HI";
+    $$("[data-ph-en]").forEach(function (el) {
+      el.placeholder = lang === "hi" ? el.dataset.phHi : el.dataset.phEn;
+    });
+    try { localStorage.setItem(LANG, lang); } catch (e) { /* private mode */ }
+    render();
+    if (!get("scoreHook")) $("scoreHint").textContent = t(UI.hint);
+    if (howLbl) {
+      howLbl.textContent = howto.classList.contains("show")
+        ? t(UI.how_close) : t(UI.how_open);
+    }
+  }
+  $("langBtn").addEventListener("click", function () {
+    lang = lang === "hi" ? "en" : "hi";
+    applyLang();
+  });
+
+  /* ---------------- wiring ---------------- */
+  var ACTS = {
+    addHook: addHook, saveScore: saveScore, addTest: addTest,
+    saveWinner: saveWinner, export: exportData,
+    print: function () { window.print(); }
+  };
+  $$("[data-act]").forEach(function (b) {
+    b.addEventListener("click", function () { ACTS[b.dataset.act](); });
+  });
+  $$("[data-factor]").forEach(function (el) {
+    el.addEventListener("input", updateScore);
+  });
+  $("scoreHook").addEventListener("change", function () {
+    var h = data.hooks.filter(function (x) { return x.id === get("scoreHook"); })[0];
+    if (h && h.scores) h.scores.forEach(function (v, i) { $("factor" + i).value = v; });
+    if (h) $("improveNote").value = h.improve || "";
+    $("scoreHint").textContent = h ? "" : t(UI.hint);
+    updateScore();
+  });
+
+  /* ---------------- boot ---------------- */
+  $("testDate").value = new Date().toISOString().slice(0, 10);
+  try { lang = localStorage.getItem(LANG) === "hi" ? "hi" : "en"; } catch (e) { /* ignore */ }
+  applyLang();
+  updateScore();
+})();
+
+</script>
+</body>
+</html>
